@@ -9,6 +9,7 @@ import 'screens/home_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/progress_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/verb_forms_screen.dart';
 import 'services/store.dart';
 import 'widgets/common.dart';
 import 'translations.dart';
@@ -70,6 +71,18 @@ class ShellScreen extends StatelessWidget {
         appBar: AppAppBar(
           title: titles[c.tabIndex.value].tr,
           onSettings: () => Get.to(() => const SettingsScreen()),
+          actions: [
+            // Verb icon at the end of the AppBar on the Cards tab:
+            // tap shows every verb's present / past / past
+            // participle / ing forms with 5 sentences.
+            if (c.tabIndex.value == 1)
+              IconButton(
+                key: const ValueKey('verb-forms-appbar-icon'),
+                icon: const Icon(Icons.table_chart_outlined),
+                tooltip: 'verb_forms'.tr,
+                onPressed: () => Get.to(() => const VerbFormsScreen()),
+              ),
+          ],
         ),
         body: IndexedStack(index: c.tabIndex.value, children: pages),
         bottomNavigationBar: NavigationBar(

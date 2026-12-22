@@ -1,6 +1,9 @@
-// Three curated example sentences for every built-in verb:
-// present, past, and future/continuous, each with a complete
-// Bangla translation. Shown together on the verb card.
+// Five simple example sentences for every built-in verb, using
+// all forms with the same object (Rakib pattern):
+// present V1, past V2, present perfect have + V3,
+// continuous am + V+ing, future will + V1 —
+// e.g. I eat rice / I ate rice / I have eaten rice /
+// I am eating rice / I will eat rice, each with Bangla.
 
 class VerbExample {
   final String english;
@@ -10,1301 +13,817 @@ class VerbExample {
 
 const verbExamplesByWord = <String, List<VerbExample>>{
   'wake': [
-    VerbExample(
-      'I wake up at six every morning.',
-      'আমি প্রতিদিন সকালে ছয়টায় ঘুম থেকে উঠি।',
-    ),
-    VerbExample(
-      'Yesterday I woke up very early.',
-      'গতকাল আমি খুব ভোরে ঘুম থেকে উঠেছিলাম।',
-    ),
-    VerbExample(
-      'Tomorrow I will wake up at dawn.',
-      'আগামীকাল আমি ভোরে ঘুম থেকে উঠব।',
-    ),
+    VerbExample('I wake up early.', 'আমি প্রতিদিন ভোরে উঠি।'),
+    VerbExample('I woke up early.', 'আমি প্রতিদিন ভোরে উঠেছিলাম।'),
+    VerbExample('I have woken up early.', 'আমি প্রতিদিন ভোরে উঠেছি।'),
+    VerbExample('I am waking up early.', 'আমি প্রতিদিন ভোরে উঠছি।'),
+    VerbExample('I will wake up early.', 'আমি প্রতিদিন ভোরে উঠব।'),
   ],
   'sleep': [
-    VerbExample(
-      'Children sleep early every night.',
-      'শিশুরা প্রতি রাতে তাড়াতাড়ি ঘুমায়।',
-    ),
-    VerbExample('I slept well last night.', 'গত রাতে আমি ভালো ঘুমিয়েছি।'),
-    VerbExample('The baby is sleeping now.', 'শিশুটি এখন ঘুমাচ্ছে।'),
+    VerbExample('I sleep early.', 'আমি তাড়াতাড়ি ঘুমাই।'),
+    VerbExample('I slept early.', 'আমি তাড়াতাড়ি ঘুমিয়েছিলাম।'),
+    VerbExample('I have slept early.', 'আমি তাড়াতাড়ি ঘুমিয়েছি।'),
+    VerbExample('I am sleeping early.', 'আমি তাড়াতাড়ি ঘুমাচ্ছি।'),
+    VerbExample('I will sleep early.', 'আমি তাড়াতাড়ি ঘুমাব।'),
   ],
   'walk': [
-    VerbExample(
-      'We walk to school together.',
-      'আমরা একসঙ্গে হেঁটে স্কুলে যাই।',
-    ),
-    VerbExample(
-      'He walked to the market yesterday.',
-      'সে গতকাল হেঁটে বাজারে গিয়েছিল।',
-    ),
-    VerbExample('They are walking in the park now.', 'তারা এখন পার্কে হাঁটছে।'),
+    VerbExample('I walk to school.', 'আমি স্কুলে হেঁটে যাই।'),
+    VerbExample('I walked to school.', 'আমি স্কুলে হেঁটে গিয়েছিলাম।'),
+    VerbExample('I have walked to school.', 'আমি স্কুলে হেঁটে গেছি।'),
+    VerbExample('I am walking to school.', 'আমি স্কুলে হেঁটে যাচ্ছি।'),
+    VerbExample('I will walk to school.', 'আমি স্কুলে হেঁটে যাব।'),
   ],
   'run': [
-    VerbExample('He runs fast every morning.', 'সে প্রতি সকালে দ্রুত দৌড়ায়।'),
-    VerbExample('She ran to catch the bus.', 'সে বাস ধরতে দৌড়েছিল।'),
-    VerbExample(
-      'I will run in the race tomorrow.',
-      'আগামীকাল আমি দৌড় প্রতিযোগিতায় দৌড়াব।',
-    ),
+    VerbExample('I run every morning.', 'আমি প্রতি সকালে দৌড়াই।'),
+    VerbExample('I ran every morning.', 'আমি প্রতি সকালে দৌড়েছিলাম।'),
+    VerbExample('I have run every morning.', 'আমি প্রতি সকালে দৌড়েছি।'),
+    VerbExample('I am running every morning.', 'আমি প্রতি সকালে দৌড়াচ্ছি।'),
+    VerbExample('I will run every morning.', 'আমি প্রতি সকালে দৌড়াব।'),
   ],
   'read': [
-    VerbExample('She reads English every day.', 'সে প্রতিদিন ইংরেজি পড়ে।'),
-    VerbExample('I read a story last night.', 'গত রাতে আমি একটি গল্প পড়েছি।'),
-    VerbExample('He is reading a newspaper now.', 'সে এখন সংবাদপত্র পড়ছে।'),
+    VerbExample('I read a book.', 'আমি একটি বই পড়ি।'),
+    VerbExample('I read a book.', 'আমি একটি বই পড়েছিলাম।'),
+    VerbExample('I have read a book.', 'আমি একটি বই পড়েছি।'),
+    VerbExample('I am reading a book.', 'আমি একটি বই পড়ছি।'),
+    VerbExample('I will read a book.', 'আমি একটি বই পড়ব।'),
   ],
   'write': [
-    VerbExample(
-      'I write in my diary daily.',
-      'আমি প্রতিদিন আমার ডায়েরিতে লিখি।',
-    ),
-    VerbExample(
-      'She wrote a letter to her friend.',
-      'সে তার বন্ধুকে একটি চিঠি লিখেছিল।',
-    ),
-    VerbExample('I am writing an email now.', 'আমি এখন একটি ইমেইল লিখছি।'),
+    VerbExample('I write a letter.', 'আমি একটি চিঠি লিখি।'),
+    VerbExample('I wrote a letter.', 'আমি একটি চিঠি লিখেছিলাম।'),
+    VerbExample('I have written a letter.', 'আমি একটি চিঠি লিখেছি।'),
+    VerbExample('I am writing a letter.', 'আমি একটি চিঠি লিখছি।'),
+    VerbExample('I will write a letter.', 'আমি একটি চিঠি লিখব।'),
   ],
   'speak': [
-    VerbExample('They speak Bangla at home.', 'তারা বাড়িতে বাংলায় কথা বলে।'),
-    VerbExample(
-      'He spoke politely with the teacher.',
-      'সে শিক্ষকের সঙ্গে ভদ্রভাবে কথা বলেছিল।',
-    ),
-    VerbExample('She is speaking on the phone now.', 'সে এখন ফোনে কথা বলছে।'),
+    VerbExample('I speak English.', 'আমি ইংরেজিতে কথা বলি।'),
+    VerbExample('I spoke English.', 'আমি ইংরেজিতে কথা বলেছিলাম।'),
+    VerbExample('I have spoken English.', 'আমি ইংরেজিতে কথা বলেছি।'),
+    VerbExample('I am speaking English.', 'আমি ইংরেজিতে কথা বলছি।'),
+    VerbExample('I will speak English.', 'আমি ইংরেজিতে কথা বলব।'),
   ],
   'listen': [
-    VerbExample(
-      'I listen to music every evening.',
-      'আমি প্রতি সন্ধ্যায় গান শুনি।',
-    ),
-    VerbExample(
-      'We listened to the teacher carefully.',
-      'আমরা মনোযোগ দিয়ে শিক্ষকের কথা শুনেছিলাম।',
-    ),
-    VerbExample('He is listening to the radio now.', 'সে এখন রেডিও শুনছে।'),
+    VerbExample('I listen to music.', 'আমি গান শুনি।'),
+    VerbExample('I listened to music.', 'আমি গান শুনেছিলাম।'),
+    VerbExample('I have listened to music.', 'আমি গান শুনেছি।'),
+    VerbExample('I am listening to music.', 'আমি গান শুনছি।'),
+    VerbExample('I will listen to music.', 'আমি গান শুনব।'),
   ],
   'buy': [
-    VerbExample(
-      'I buy vegetables every Friday.',
-      'আমি প্রতি শুক্রবার সবজি কিনি।',
-    ),
-    VerbExample(
-      'She bought a new dress yesterday.',
-      'সে গতকাল একটি নতুন পোশাক কিনেছিল।',
-    ),
-    VerbExample(
-      'We will buy a house next year.',
-      'আমরা আগামী বছর একটি বাড়ি কিনব।',
-    ),
+    VerbExample('I buy a pen.', 'আমি একটি কলম কিনি।'),
+    VerbExample('I bought a pen.', 'আমি একটি কলম কিনেছিলাম।'),
+    VerbExample('I have bought a pen.', 'আমি একটি কলম কিনেছি।'),
+    VerbExample('I am buying a pen.', 'আমি একটি কলম কিনছি।'),
+    VerbExample('I will buy a pen.', 'আমি একটি কলম কিনব।'),
   ],
   'sell': [
-    VerbExample(
-      'Farmers sell rice in the market.',
-      'কৃষকেরা বাজারে চাল বিক্রি করেন।',
-    ),
-    VerbExample(
-      'He sold his old bicycle.',
-      'সে তার পুরোনো সাইকেলটি বিক্রি করে দিয়েছিল।',
-    ),
-    VerbExample(
-      'They are selling fresh fish today.',
-      'তারা আজ তাজা মাছ বিক্রি করছে।',
-    ),
+    VerbExample('I sell mangoes.', 'আমি আম বিক্রি করি।'),
+    VerbExample('I sold mangoes.', 'আমি আম বিক্রি করেছিলাম।'),
+    VerbExample('I have sold mangoes.', 'আমি আম বিক্রি করেছি।'),
+    VerbExample('I am selling mangoes.', 'আমি আম বিক্রি করছি।'),
+    VerbExample('I will sell mangoes.', 'আমি আম বিক্রি করব।'),
   ],
   'open': [
-    VerbExample(
-      'I open the window every morning.',
-      'আমি প্রতিদিন সকালে জানালাটি খুলি।',
-    ),
-    VerbExample('She opened the door slowly.', 'সে ধীরে দরজাটি খুলেছিল।'),
-    VerbExample(
-      'The shop will open at nine tomorrow.',
-      'দোকানটি আগামীকাল নয়টায় খুলবে।',
-    ),
+    VerbExample('I open the door.', 'আমি দরজাটি খুলি।'),
+    VerbExample('I opened the door.', 'আমি দরজাটি খুলেছিলাম।'),
+    VerbExample('I have opened the door.', 'আমি দরজাটি খুলেছি।'),
+    VerbExample('I am opening the door.', 'আমি দরজাটি খুলছি।'),
+    VerbExample('I will open the door.', 'আমি দরজাটি খুলব।'),
   ],
   'close': [
-    VerbExample(
-      'He closes the shop at ten every night.',
-      'সে প্রতি রাতে দশটায় দোকান বন্ধ করে।',
-    ),
-    VerbExample(
-      'I closed the window before the rain.',
-      'বৃষ্টির আগে আমি জানালাটি বন্ধ করেছিলাম।',
-    ),
-    VerbExample(
-      'The school will close for the Eid holidays.',
-      'ঈদের ছুটিতে স্কুল বন্ধ থাকবে।',
-    ),
+    VerbExample('I close the door.', 'আমি দরজাটি বন্ধ করি।'),
+    VerbExample('I closed the door.', 'আমি দরজাটি বন্ধ করেছিলাম।'),
+    VerbExample('I have closed the door.', 'আমি দরজাটি বন্ধ করেছি।'),
+    VerbExample('I am closing the door.', 'আমি দরজাটি বন্ধ করছি।'),
+    VerbExample('I will close the door.', 'আমি দরজাটি বন্ধ করব।'),
   ],
   'cook': [
-    VerbExample(
-      'She cooks rice every evening.',
-      'সে প্রতি সন্ধ্যায় ভাত রান্না করে।',
-    ),
-    VerbExample(
-      'Mother cooked delicious biryani yesterday.',
-      'মা গতকাল মজার বিরিয়ানি রান্না করেছিলেন।',
-    ),
-    VerbExample('I am cooking dinner now.', 'আমি এখন রাতের খাবার রান্না করছি।'),
+    VerbExample('I cook rice.', 'আমি ভাত রান্না করি।'),
+    VerbExample('I cooked rice.', 'আমি ভাত রান্না করেছিলাম।'),
+    VerbExample('I have cooked rice.', 'আমি ভাত রান্না করেছি।'),
+    VerbExample('I am cooking rice.', 'আমি ভাত রান্না করছি।'),
+    VerbExample('I will cook rice.', 'আমি ভাত রান্না করব।'),
   ],
   'eat': [
-    VerbExample('We eat together every night.', 'আমরা প্রতি রাতে একসঙ্গে খাই।'),
-    VerbExample(
-      'I ate an apple this morning.',
-      'আজ সকালে আমি একটি আপেল খেয়েছি।',
-    ),
-    VerbExample('She is eating lunch now.', 'সে এখন দুপুরের খাবার খাচ্ছে।'),
+    VerbExample('I eat rice.', 'আমি ভাত খাই।'),
+    VerbExample('I ate rice.', 'আমি ভাত খেয়েছিলাম।'),
+    VerbExample('I have eaten rice.', 'আমি ভাত খেয়েছি।'),
+    VerbExample('I am eating rice.', 'আমি ভাত খাচ্ছি।'),
+    VerbExample('I will eat rice.', 'আমি ভাত খাব।'),
   ],
   'drink': [
-    VerbExample(
-      'I drink water after every meal.',
-      'আমি প্রতিটি খাবারের পর পানি পান করি।',
-    ),
-    VerbExample('He drank a cup of tea.', 'সে এক কাপ চা পান করেছিল।'),
-    VerbExample('They are drinking juice now.', 'তারা এখন জুস পান করছে।'),
+    VerbExample('I drink water.', 'আমি পানি পান করি।'),
+    VerbExample('I drank water.', 'আমি পানি পান করেছিলাম।'),
+    VerbExample('I have drunk water.', 'আমি পানি পান করেছি।'),
+    VerbExample('I am drinking water.', 'আমি পানি পান করছি।'),
+    VerbExample('I will drink water.', 'আমি পানি পান করব।'),
   ],
   'taste': [
-    VerbExample(
-      'I taste the soup before serving.',
-      'পরিবেশনের আগে আমি স্যুপের স্বাদ নিই।',
-    ),
-    VerbExample('The mango tasted very sweet.', 'আমটির স্বাদ খুব মিষ্টি ছিল।'),
-    VerbExample(
-      'She is tasting the curry now.',
-      'সে এখন তরকারির স্বাদ নিচ্ছে।',
-    ),
+    VerbExample('I taste the food.', 'আমি খাবারটির স্বাদ নিই।'),
+    VerbExample('I tasted the food.', 'আমি খাবারটির স্বাদ নিয়েছিলাম।'),
+    VerbExample('I have tasted the food.', 'আমি খাবারটির স্বাদ নিয়েছি।'),
+    VerbExample('I am tasting the food.', 'আমি খাবারটির স্বাদ নিচ্ছি।'),
+    VerbExample('I will taste the food.', 'আমি খাবারটির স্বাদ নেব।'),
   ],
   'travel': [
-    VerbExample(
-      'I travel to Dhaka every month.',
-      'আমি প্রতি মাসে ঢাকায় ভ্রমণ করি।',
-    ),
-    VerbExample(
-      'We traveled to Cox\'s Bazar last year.',
-      'গত বছর আমরা কক্সবাজারে ভ্রমণ করেছিলাম।',
-    ),
-    VerbExample(
-      'They will travel abroad next month.',
-      'তারা আগামী মাসে বিদেশ ভ্রমণ করবে।',
-    ),
+    VerbExample('I travel to Dhaka.', 'আমি ঢাকায় ভ্রমণ করি।'),
+    VerbExample('I traveled to Dhaka.', 'আমি ঢাকায় ভ্রমণ করেছিলাম।'),
+    VerbExample('I have traveled to Dhaka.', 'আমি ঢাকায় ভ্রমণ করেছি।'),
+    VerbExample('I am traveling to Dhaka.', 'আমি ঢাকায় ভ্রমণ করছি।'),
+    VerbExample('I will travel to Dhaka.', 'আমি ঢাকায় ভ্রমণ করব।'),
   ],
   'visit': [
+    VerbExample('I visit my friend.', 'আমি আমার বন্ধুকে পরিদর্শন করি।'),
+    VerbExample('I visited my friend.', 'আমি আমার বন্ধুকে পরিদর্শন করেছিলাম।'),
     VerbExample(
-      'We visit our grandparents every Eid.',
-      'আমরা প্রতি ঈদে দাদা-দাদির কাছে বেড়াতে যাই।',
+      'I have visited my friend.',
+      'আমি আমার বন্ধুকে পরিদর্শন করেছি।',
     ),
-    VerbExample(
-      'I visited my friend yesterday.',
-      'গতকাল আমি আমার বন্ধুর কাছে গিয়েছিলাম।',
-    ),
-    VerbExample(
-      'She will visit the museum tomorrow.',
-      'সে আগামীকাল জাদুঘর পরিদর্শন করবে।',
-    ),
+    VerbExample('I am visiting my friend.', 'আমি আমার বন্ধুকে পরিদর্শন করছি।'),
+    VerbExample('I will visit my friend.', 'আমি আমার বন্ধুকে পরিদর্শন করব।'),
   ],
   'arrive': [
-    VerbExample(
-      'The train arrives at eight daily.',
-      'ট্রেনটি প্রতিদিন আটটায় পৌঁছায়।',
-    ),
-    VerbExample(
-      'They arrived home before sunset.',
-      'তারা সূর্যাস্তের আগেই বাড়ি পৌঁছেছিল।',
-    ),
-    VerbExample(
-      'We will arrive in Khulna tomorrow.',
-      'আমরা আগামীকাল খুলনায় পৌঁছাব।',
-    ),
+    VerbExample('I arrive home.', 'আমি বাড়িতে পৌঁছাই।'),
+    VerbExample('I arrived home.', 'আমি বাড়িতে পৌঁছেছিলাম।'),
+    VerbExample('I have arrived home.', 'আমি বাড়িতে পৌঁছেছি।'),
+    VerbExample('I am arriving home.', 'আমি বাড়িতে পৌঁছাচ্ছি।'),
+    VerbExample('I will arrive home.', 'আমি বাড়িতে পৌঁছাব।'),
   ],
   'leave': [
-    VerbExample(
-      'We leave for school at seven.',
-      'আমরা সাতটায় স্কুলের উদ্দেশে রওনা হই।',
-    ),
-    VerbExample(
-      'He left the office early yesterday.',
-      'সে গতকাল তাড়াতাড়ি অফিস থেকে বের হয়েছিল।',
-    ),
-    VerbExample(
-      'They will leave for Khulna tomorrow.',
-      'তারা আগামীকাল খুলনার উদ্দেশে রওনা হবে।',
-    ),
+    VerbExample('I leave home early.', 'আমি ভোরে বাড়ি ছাড়ি।'),
+    VerbExample('I left home early.', 'আমি ভোরে বাড়ি ছেড়েছিলাম।'),
+    VerbExample('I have left home early.', 'আমি ভোরে বাড়ি ছেড়েছি।'),
+    VerbExample('I am leaving home early.', 'আমি ভোরে বাড়ি ছাড়ছি।'),
+    VerbExample('I will leave home early.', 'আমি ভোরে বাড়ি ছাড়ব।'),
   ],
   'stay': [
-    VerbExample('I stay at home on Fridays.', 'শুক্রবারে আমি বাড়িতে থাকি।'),
-    VerbExample(
-      'We stayed at a hotel last night.',
-      'গত রাতে আমরা একটি হোটেলে ছিলাম।',
-    ),
-    VerbExample(
-      'She will stay with us for two days.',
-      'সে দুই দিন আমাদের সঙ্গে থাকবে।',
-    ),
+    VerbExample('I stay at home.', 'আমি বাড়িতে থাকি।'),
+    VerbExample('I stayed at home.', 'আমি বাড়িতে ছিলাম।'),
+    VerbExample('I have stayed at home.', 'আমি বাড়িতে থেকেছি।'),
+    VerbExample('I am staying at home.', 'আমি বাড়িতে থাকছি।'),
+    VerbExample('I will stay at home.', 'আমি বাড়িতে থাকব।'),
   ],
   'pack': [
-    VerbExample(
-      'I pack my bag before school.',
-      'স্কুলের আগে আমি আমার ব্যাগ গুছিয়ে নিই।',
-    ),
-    VerbExample(
-      'She packed her clothes last night.',
-      'গত রাতে সে তার কাপড় গুছিয়ে নিয়েছিল।',
-    ),
-    VerbExample(
-      'We are packing for the trip now.',
-      'আমরা এখন ভ্রমণের জন্য গোছগাছ করছি।',
-    ),
+    VerbExample('I pack my bag.', 'আমি আমার ব্যাগ গোছাই।'),
+    VerbExample('I packed my bag.', 'আমি আমার ব্যাগ গুছিয়েছিলাম।'),
+    VerbExample('I have packed my bag.', 'আমি আমার ব্যাগ গুছিয়েছি।'),
+    VerbExample('I am packing my bag.', 'আমি আমার ব্যাগ গোছাচ্ছি।'),
+    VerbExample('I will pack my bag.', 'আমি আমার ব্যাগ গোছাব।'),
   ],
   'carry': [
-    VerbExample(
-      'He carries a heavy bag daily.',
-      'সে প্রতিদিন একটি ভারী ব্যাগ বহন করে।',
-    ),
-    VerbExample(
-      'I carried the box upstairs.',
-      'আমি বাক্সটি উপরে নিয়ে গিয়েছিলাম।',
-    ),
-    VerbExample(
-      'She is carrying a baby now.',
-      'সে এখন একটি শিশুকে কোলে নিয়েছে।',
-    ),
+    VerbExample('I carry the bag.', 'আমি ব্যাগটি বহন করি।'),
+    VerbExample('I carried the bag.', 'আমি ব্যাগটি বহন করেছিলাম।'),
+    VerbExample('I have carried the bag.', 'আমি ব্যাগটি বহন করেছি।'),
+    VerbExample('I am carrying the bag.', 'আমি ব্যাগটি বহন করছি।'),
+    VerbExample('I will carry the bag.', 'আমি ব্যাগটি বহন করব।'),
   ],
   'drive': [
-    VerbExample(
-      'He drives a car very carefully.',
-      'সে খুব সাবধানে গাড়ি চালায়।',
-    ),
-    VerbExample(
-      'I drove to Chattogram last week.',
-      'গত সপ্তাহে আমি গাড়ি চালিয়ে চট্টগ্রাম গিয়েছিলাম।',
-    ),
-    VerbExample(
-      'She will drive us home tonight.',
-      'আজ রাতে সে গাড়ি চালিয়ে আমাদের বাড়ি পৌঁছে দেবে।',
-    ),
+    VerbExample('I drive a car.', 'আমি গাড়ি চালাই।'),
+    VerbExample('I drove a car.', 'আমি গাড়ি চালিয়েছিলাম।'),
+    VerbExample('I have driven a car.', 'আমি গাড়ি চালিয়েছি।'),
+    VerbExample('I am driving a car.', 'আমি গাড়ি চালাচ্ছি।'),
+    VerbExample('I will drive a car.', 'আমি গাড়ি চালাব।'),
   ],
   'ride': [
-    VerbExample(
-      'Children ride bicycles in the village.',
-      'গ্রামে শিশুরা সাইকেল চালায়।',
-    ),
-    VerbExample('He rode a horse yesterday.', 'সে গতকাল ঘোড়ায় চড়েছিল।'),
-    VerbExample('We will ride the bus tomorrow.', 'আগামীকাল আমরা বাসে চড়ব।'),
+    VerbExample('I ride a bicycle.', 'আমি সাইকেলে চড়ি।'),
+    VerbExample('I rode a bicycle.', 'আমি সাইকেলে চড়েছিলাম।'),
+    VerbExample('I have ridden a bicycle.', 'আমি সাইকেলে চড়েছি।'),
+    VerbExample('I am riding a bicycle.', 'আমি সাইকেলে চড়ছি।'),
+    VerbExample('I will ride a bicycle.', 'আমি সাইকেলে চড়ব।'),
   ],
   'return': [
-    VerbExample(
-      'I return home before evening daily.',
-      'আমি প্রতিদিন সন্ধ্যার আগে বাড়ি ফিরি।',
-    ),
-    VerbExample(
-      'They returned from Dhaka last night.',
-      'গত রাতে তারা ঢাকা থেকে ফিরেছে।',
-    ),
-    VerbExample('She will return next week.', 'সে আগামী সপ্তাহে ফিরে আসবে।'),
+    VerbExample('I return home.', 'আমি বাড়িতে ফিরি।'),
+    VerbExample('I returned home.', 'আমি বাড়িতে ফিরেছিলাম।'),
+    VerbExample('I have returned home.', 'আমি বাড়িতে ফিরেছি।'),
+    VerbExample('I am returning home.', 'আমি বাড়িতে ফিরছি।'),
+    VerbExample('I will return home.', 'আমি বাড়িতে ফিরব।'),
   ],
   'explore': [
-    VerbExample(
-      'Tourists explore the old city daily.',
-      'পর্যটকেরা প্রতিদিন পুরনো শহরটি ঘুরে দেখেন।',
-    ),
-    VerbExample(
-      'We explored the forest last year.',
-      'গত বছর আমরা বনটি অন্বেষণ করেছিলাম।',
-    ),
-    VerbExample(
-      'They will explore the island tomorrow.',
-      'তারা আগামীকাল দ্বীপটি ঘুরে দেখবে।',
-    ),
+    VerbExample('I explore the city.', 'আমি শহরটি অন্বেষণ করি।'),
+    VerbExample('I explored the city.', 'আমি শহরটি অন্বেষণ করেছিলাম।'),
+    VerbExample('I have explored the city.', 'আমি শহরটি অন্বেষণ করেছি।'),
+    VerbExample('I am exploring the city.', 'আমি শহরটি অন্বেষণ করছি।'),
+    VerbExample('I will explore the city.', 'আমি শহরটি অন্বেষণ করব।'),
   ],
   'learn': [
-    VerbExample(
-      'Children learn quickly through play.',
-      'শিশুরা খেলার মাধ্যমে দ্রুত শেখে।',
-    ),
-    VerbExample('I learned English at school.', 'আমি স্কুলে ইংরেজি শিখেছিলাম।'),
-    VerbExample('She is learning to drive now.', 'সে এখন গাড়ি চালানো শিখছে।'),
+    VerbExample('I learn English.', 'আমি ইংরেজি শিখি।'),
+    VerbExample('I learned English.', 'আমি ইংরেজি শিখেছিলাম।'),
+    VerbExample('I have learned English.', 'আমি ইংরেজি শিখেছি।'),
+    VerbExample('I am learning English.', 'আমি ইংরেজি শিখছি।'),
+    VerbExample('I will learn English.', 'আমি ইংরেজি শিখব।'),
   ],
   'teach': [
-    VerbExample(
-      'She teaches English at our school.',
-      'তিনি আমাদের স্কুলে ইংরেজি শেখান।',
-    ),
-    VerbExample(
-      'He taught me mathematics yesterday.',
-      'সে গতকাল আমাকে গণিত শিখিয়েছিল।',
-    ),
-    VerbExample(
-      'They will teach computer skills tomorrow.',
-      'তারা আগামীকাল কম্পিউটার দক্ষতা শেখাবে।',
-    ),
+    VerbExample('I teach English.', 'আমি ইংরেজি শেখাই।'),
+    VerbExample('I taught English.', 'আমি ইংরেজি শিখিয়েছিলাম।'),
+    VerbExample('I have taught English.', 'আমি ইংরেজি শিখিয়েছি।'),
+    VerbExample('I am teaching English.', 'আমি ইংরেজি শেখাচ্ছি।'),
+    VerbExample('I will teach English.', 'আমি ইংরেজি শেখাব।'),
   ],
   'study': [
-    VerbExample(
-      'I study English every morning.',
-      'আমি প্রতিদিন সকালে ইংরেজি পড়ি।',
-    ),
-    VerbExample(
-      'We studied hard for the exam.',
-      'আমরা পরীক্ষার জন্য কঠোর পড়াশোনা করেছিলাম।',
-    ),
-    VerbExample(
-      'She is studying in the library now.',
-      'সে এখন লাইব্রেরিতে পড়াশোনা করছে।',
-    ),
+    VerbExample('I study English.', 'আমি ইংরেজি অধ্যয়ন করি।'),
+    VerbExample('I studied English.', 'আমি ইংরেজি অধ্যয়ন করেছিলাম।'),
+    VerbExample('I have studied English.', 'আমি ইংরেজি অধ্যয়ন করেছি।'),
+    VerbExample('I am studying English.', 'আমি ইংরেজি অধ্যয়ন করছি।'),
+    VerbExample('I will study English.', 'আমি ইংরেজি অধ্যয়ন করব।'),
   ],
   'understand': [
-    VerbExample(
-      'I understand this lesson well.',
-      'আমি এই পাঠটি ভালোভাবে বুঝতে পারি।',
-    ),
-    VerbExample(
-      'He understood the problem quickly.',
-      'সে দ্রুত সমস্যাটি বুঝেছিল।',
-    ),
-    VerbExample(
-      'You will understand everything tomorrow.',
-      'আগামীকাল তুমি সবকিছু বুঝতে পারবে।',
-    ),
+    VerbExample('I understand the lesson.', 'আমি পাঠটি বুঝি।'),
+    VerbExample('I understood the lesson.', 'আমি পাঠটি বুঝেছিলাম।'),
+    VerbExample('I have understood the lesson.', 'আমি পাঠটি বুঝেছি।'),
+    VerbExample('I am understanding the lesson.', 'আমি পাঠটি বুঝছি।'),
+    VerbExample('I will understand the lesson.', 'আমি পাঠটি বুঝব।'),
   ],
   'remember': [
-    VerbExample(
-      'I remember my childhood days.',
-      'আমার শৈশবের দিনগুলো মনে আছে।',
-    ),
-    VerbExample(
-      'She remembered my birthday yesterday.',
-      'গতকাল সে আমার জন্মদিনের কথা মনে রেখেছিল।',
-    ),
-    VerbExample(
-      'I will remember your kindness always.',
-      'আমি সবসময় তোমার দয়ার কথা মনে রাখব।',
-    ),
+    VerbExample('I remember your name.', 'আমি তোমার নাম মনে রাখি।'),
+    VerbExample('I remembered your name.', 'আমি তোমার নাম মনে রেখেছিলাম।'),
+    VerbExample('I have remembered your name.', 'আমি তোমার নাম মনে রেখেছি।'),
+    VerbExample('I am remembering your name.', 'আমি তোমার নাম মনে রাখছি।'),
+    VerbExample('I will remember your name.', 'আমি তোমার নাম মনে রাখব।'),
   ],
   'forget': [
-    VerbExample(
-      'I often forget my keys.',
-      'আমি প্রায়ই আমার চাবির কথা ভুলে যাই।',
-    ),
-    VerbExample(
-      'He forgot his homework yesterday.',
-      'সে গতকাল তার বাড়ির কাজের কথা ভুলে গিয়েছিল।',
-    ),
-    VerbExample(
-      'She will never forget this day.',
-      'সে এই দিনটি কখনো ভুলবে না।',
-    ),
+    VerbExample('I forget your name.', 'আমি তোমার নাম ভুলে যাই।'),
+    VerbExample('I forgot your name.', 'আমি তোমার নাম ভুলে গিয়েছিলাম।'),
+    VerbExample('I have forgotten your name.', 'আমি তোমার নাম ভুলে গেছি।'),
+    VerbExample('I am forgetting your name.', 'আমি তোমার নাম ভুলে যাচ্ছি।'),
+    VerbExample('I will forget your name.', 'আমি তোমার নাম ভুলে যাব।'),
   ],
   'explain': [
-    VerbExample(
-      'Our teacher explains lessons clearly.',
-      'আমাদের শিক্ষক পাঠ স্পষ্টভাবে বুঝিয়ে দেন।',
-    ),
-    VerbExample(
-      'He explained the rule yesterday.',
-      'সে গতকাল নিয়মটি ব্যাখ্যা করেছিল।',
-    ),
-    VerbExample(
-      'I will explain everything tomorrow.',
-      'আগামীকাল আমি সবকিছু ব্যাখ্যা করব।',
-    ),
+    VerbExample('I explain the lesson.', 'আমি পাঠটি ব্যাখ্যা করি।'),
+    VerbExample('I explained the lesson.', 'আমি পাঠটি ব্যাখ্যা করেছিলাম।'),
+    VerbExample('I have explained the lesson.', 'আমি পাঠটি ব্যাখ্যা করেছি।'),
+    VerbExample('I am explaining the lesson.', 'আমি পাঠটি ব্যাখ্যা করছি।'),
+    VerbExample('I will explain the lesson.', 'আমি পাঠটি ব্যাখ্যা করব।'),
   ],
   'pass': [
-    VerbExample(
-      'She passes every exam easily.',
-      'সে প্রতিটি পরীক্ষায় সহজে পাস করে।',
-    ),
-    VerbExample(
-      'I passed my SSC exam last year.',
-      'গত বছর আমি এসএসসি পরীক্ষায় পাস করেছি।',
-    ),
-    VerbExample(
-      'He will pass the test tomorrow.',
-      'সে আগামীকাল পরীক্ষায় পাস করবে।',
-    ),
+    VerbExample('I pass the exam.', 'আমি পরীক্ষায় পাস করি।'),
+    VerbExample('I passed the exam.', 'আমি পরীক্ষায় পাস করেছিলাম।'),
+    VerbExample('I have passed the exam.', 'আমি পরীক্ষায় পাস করেছি।'),
+    VerbExample('I am passing the exam.', 'আমি পরীক্ষায় পাস করছি।'),
+    VerbExample('I will pass the exam.', 'আমি পরীক্ষায় পাস করব।'),
   ],
   'fail': [
-    VerbExample(
-      'Lazy students often fail exams.',
-      'অলস ছাত্ররা প্রায়ই পরীক্ষায় অকৃতকার্য হয়।',
-    ),
-    VerbExample(
-      'He failed the test last month.',
-      'গত মাসে সে পরীক্ষায় অকৃতকার্য হয়েছিল।',
-    ),
-    VerbExample(
-      'Work hard, or you will fail.',
-      'কঠোর পরিশ্রম করো, নইলে তুমি অকৃতকার্য হবে।',
-    ),
+    VerbExample('I fail the exam.', 'আমি পরীক্ষায় অকৃতকার্য হই।'),
+    VerbExample('I failed the exam.', 'আমি পরীক্ষায় অকৃতকার্য হয়েছিলাম।'),
+    VerbExample('I have failed the exam.', 'আমি পরীক্ষায় অকৃতকার্য হয়েছি।'),
+    VerbExample('I am failing the exam.', 'আমি পরীক্ষায় অকৃতকার্য হচ্ছি।'),
+    VerbExample('I will fail the exam.', 'আমি পরীক্ষায় অকৃতকার্য হব।'),
   ],
   'graduate': [
-    VerbExample(
-      'Many students graduate every year.',
-      'প্রতি বছর অনেক ছাত্র স্নাতক হয়।',
-    ),
-    VerbExample(
-      'She graduated from Dhaka University last year.',
-      'গত বছর সে ঢাকা বিশ্ববিদ্যালয় থেকে স্নাতক হয়েছে।',
-    ),
-    VerbExample('They will graduate this year.', 'তারা এই বছর স্নাতক হবে।'),
+    VerbExample('I graduate this year.', 'আমি এ বছর স্নাতক হই।'),
+    VerbExample('I graduated this year.', 'আমি এ বছর স্নাতক হয়েছিলাম।'),
+    VerbExample('I have graduated this year.', 'আমি এ বছর স্নাতক হয়েছি।'),
+    VerbExample('I am graduating this year.', 'আমি এ বছর স্নাতক হচ্ছি।'),
+    VerbExample('I will graduate this year.', 'আমি এ বছর স্নাতক হব।'),
   ],
   'download': [
-    VerbExample(
-      'I download songs from the internet.',
-      'আমি ইন্টারনেট থেকে গান ডাউনলোড করি।',
-    ),
-    VerbExample(
-      'He downloaded the file yesterday.',
-      'সে গতকাল ফাইলটি ডাউনলোড করেছিল।',
-    ),
-    VerbExample(
-      'She is downloading the app now.',
-      'সে এখন অ্যাপটি ডাউনলোড করছে।',
-    ),
+    VerbExample('I download the file.', 'আমি ফাইলটি ডাউনলোড করি।'),
+    VerbExample('I downloaded the file.', 'আমি ফাইলটি ডাউনলোড করেছিলাম।'),
+    VerbExample('I have downloaded the file.', 'আমি ফাইলটি ডাউনলোড করেছি।'),
+    VerbExample('I am downloading the file.', 'আমি ফাইলটি ডাউনলোড করছি।'),
+    VerbExample('I will download the file.', 'আমি ফাইলটি ডাউনলোড করব।'),
   ],
   'upload': [
-    VerbExample(
-      'I upload photos every week.',
-      'আমি প্রতি সপ্তাহে ছবি আপলোড করি।',
-    ),
-    VerbExample(
-      'She uploaded a video yesterday.',
-      'সে গতকাল একটি ভিডিও আপলোড করেছিল।',
-    ),
-    VerbExample(
-      'We will upload the documents tomorrow.',
-      'আমরা আগামীকাল নথিগুলো আপলোড করব।',
-    ),
+    VerbExample('I upload the photo.', 'আমি ছবিটি আপলোড করি।'),
+    VerbExample('I uploaded the photo.', 'আমি ছবিটি আপলোড করেছিলাম।'),
+    VerbExample('I have uploaded the photo.', 'আমি ছবিটি আপলোড করেছি।'),
+    VerbExample('I am uploading the photo.', 'আমি ছবিটি আপলোড করছি।'),
+    VerbExample('I will upload the photo.', 'আমি ছবিটি আপলোড করব।'),
   ],
   'search': [
-    VerbExample('I search for answers on Google.', 'আমি গুগলে উত্তর খুঁজি।'),
-    VerbExample(
-      'He searched for his lost phone.',
-      'সে তার হারানো ফোনটি খুঁজেছিল।',
-    ),
-    VerbExample(
-      'They are searching for a new house now.',
-      'তারা এখন একটি নতুন বাড়ি খুঁজছে।',
-    ),
+    VerbExample('I search for my keys.', 'আমি আমার চাবি খুঁজি।'),
+    VerbExample('I searched for my keys.', 'আমি আমার চাবি খুঁজেছিলাম।'),
+    VerbExample('I have searched for my keys.', 'আমি আমার চাবি খুঁজেছি।'),
+    VerbExample('I am searching for my keys.', 'আমি আমার চাবি খুঁজছি।'),
+    VerbExample('I will search for my keys.', 'আমি আমার চাবি খুঁজব।'),
   ],
   'connect': [
+    VerbExample('I connect to the internet.', 'আমি ইন্টারনেটে সংযোগ করি।'),
     VerbExample(
-      'I connect my phone to Wi-Fi daily.',
-      'আমি প্রতিদিন আমার ফোন ওয়াই-ফাইয়ে সংযোগ করি।',
+      'I connected to the internet.',
+      'আমি ইন্টারনেটে সংযোগ করেছিলাম।',
     ),
     VerbExample(
-      'She connected the cable properly.',
-      'সে তারটি ঠিকমতো সংযোগ করেছিল।',
+      'I have connected to the internet.',
+      'আমি ইন্টারনেটে সংযোগ করেছি।',
     ),
     VerbExample(
-      'We will connect the printer tomorrow.',
-      'আমরা আগামীকাল প্রিন্টারটি সংযোগ করব।',
+      'I am connecting to the internet.',
+      'আমি ইন্টারনেটে সংযোগ করছি।',
     ),
+    VerbExample('I will connect to the internet.', 'আমি ইন্টারনেটে সংযোগ করব।'),
   ],
   'install': [
-    VerbExample(
-      'I install useful apps on my phone.',
-      'আমি আমার ফোনে দরকারি অ্যাপ ইনস্টল করি।',
-    ),
-    VerbExample(
-      'He installed the software yesterday.',
-      'সে গতকাল সফটওয়্যারটি ইনস্টল করেছিল।',
-    ),
-    VerbExample(
-      'They are installing a new fan now.',
-      'তারা এখন একটি নতুন ফ্যান লাগাচ্ছে।',
-    ),
+    VerbExample('I install the app.', 'আমি অ্যাপটি ইনস্টল করি।'),
+    VerbExample('I installed the app.', 'আমি অ্যাপটি ইনস্টল করেছিলাম।'),
+    VerbExample('I have installed the app.', 'আমি অ্যাপটি ইনস্টল করেছি।'),
+    VerbExample('I am installing the app.', 'আমি অ্যাপটি ইনস্টল করছি।'),
+    VerbExample('I will install the app.', 'আমি অ্যাপটি ইনস্টল করব।'),
   ],
   'update': [
-    VerbExample(
-      'I update my phone software regularly.',
-      'আমি নিয়মিত আমার ফোনের সফটওয়্যার হালনাগাদ করি।',
-    ),
-    VerbExample(
-      'She updated the app yesterday.',
-      'সে গতকাল অ্যাপটি হালনাগাদ করেছিল।',
-    ),
-    VerbExample(
-      'We will update the list tomorrow.',
-      'আমরা আগামীকাল তালিকাটি হালনাগাদ করব।',
-    ),
+    VerbExample('I update the app.', 'আমি অ্যাপটি হালনাগাদ করি।'),
+    VerbExample('I updated the app.', 'আমি অ্যাপটি হালনাগাদ করেছিলাম।'),
+    VerbExample('I have updated the app.', 'আমি অ্যাপটি হালনাগাদ করেছি।'),
+    VerbExample('I am updating the app.', 'আমি অ্যাপটি হালনাগাদ করছি।'),
+    VerbExample('I will update the app.', 'আমি অ্যাপটি হালনাগাদ করব।'),
   ],
   'delete': [
-    VerbExample(
-      'I delete old files every month.',
-      'আমি প্রতি মাসে পুরোনো ফাইল মুছে ফেলি।',
-    ),
-    VerbExample(
-      'He deleted the photo by mistake.',
-      'সে ভুল করে ছবিটি মুছে ফেলেছিল।',
-    ),
-    VerbExample(
-      'She will delete her account tomorrow.',
-      'সে আগামীকাল তার অ্যাকাউন্ট মুছে ফেলবে।',
-    ),
+    VerbExample('I delete the file.', 'আমি ফাইলটি মুছে ফেলি।'),
+    VerbExample('I deleted the file.', 'আমি ফাইলটি মুছে ফেলেছিলাম।'),
+    VerbExample('I have deleted the file.', 'আমি ফাইলটি মুছে ফেলেছি।'),
+    VerbExample('I am deleting the file.', 'আমি ফাইলটি মুছে ফেলছি।'),
+    VerbExample('I will delete the file.', 'আমি ফাইলটি মুছে ফেলব।'),
   ],
   'save': [
-    VerbExample('I save money every month.', 'আমি প্রতি মাসে টাকা সঞ্চয় করি।'),
-    VerbExample(
-      'She saved her work before leaving.',
-      'চলে যাওয়ার আগে সে তার কাজ সংরক্ষণ করেছিল।',
-    ),
-    VerbExample(
-      'We will save the file tomorrow.',
-      'আমরা আগামীকাল ফাইলটি সংরক্ষণ করব।',
-    ),
+    VerbExample('I save the file.', 'আমি ফাইলটি সংরক্ষণ করি।'),
+    VerbExample('I saved the file.', 'আমি ফাইলটি সংরক্ষণ করেছিলাম।'),
+    VerbExample('I have saved the file.', 'আমি ফাইলটি সংরক্ষণ করেছি।'),
+    VerbExample('I am saving the file.', 'আমি ফাইলটি সংরক্ষণ করছি।'),
+    VerbExample('I will save the file.', 'আমি ফাইলটি সংরক্ষণ করব।'),
   ],
   'click': [
-    VerbExample(
-      'I click the button to start.',
-      'শুরু করতে আমি বোতামে ক্লিক করি।',
-    ),
-    VerbExample(
-      'He clicked the link yesterday.',
-      'সে গতকাল লিংকটিতে ক্লিক করেছিল।',
-    ),
-    VerbExample('She is clicking photos now.', 'সে এখন ছবি তুলছে।'),
+    VerbExample('I click the button.', 'আমি বাটনে ক্লিক করি।'),
+    VerbExample('I clicked the button.', 'আমি বাটনে ক্লিক করেছিলাম।'),
+    VerbExample('I have clicked the button.', 'আমি বাটনে ক্লিক করেছি।'),
+    VerbExample('I am clicking the button.', 'আমি বাটনে ক্লিক করছি।'),
+    VerbExample('I will click the button.', 'আমি বাটনে ক্লিক করব।'),
   ],
   'type': [
-    VerbExample(
-      'I type messages on my phone daily.',
-      'আমি প্রতিদিন ফোনে বার্তা টাইপ করি।',
-    ),
-    VerbExample(
-      'She typed a long letter yesterday.',
-      'সে গতকাল একটি লম্বা চিঠি টাইপ করেছিল।',
-    ),
-    VerbExample('He is typing his name now.', 'সে এখন তার নাম টাইপ করছে।'),
+    VerbExample('I type a message.', 'আমি একটি বার্তা টাইপ করি।'),
+    VerbExample('I typed a message.', 'আমি একটি বার্তা টাইপ করেছিলাম।'),
+    VerbExample('I have typed a message.', 'আমি একটি বার্তা টাইপ করেছি।'),
+    VerbExample('I am typing a message.', 'আমি একটি বার্তা টাইপ করছি।'),
+    VerbExample('I will type a message.', 'আমি একটি বার্তা টাইপ করব।'),
   ],
   'charge': [
-    VerbExample(
-      'I charge my phone every night.',
-      'আমি প্রতি রাতে আমার ফোন চার্জ করি।',
-    ),
-    VerbExample(
-      'He charged his laptop yesterday.',
-      'সে গতকাল তার ল্যাপটপ চার্জ করেছিল।',
-    ),
-    VerbExample('The phone is charging now.', 'ফোনটি এখন চার্জ হচ্ছে।'),
+    VerbExample('I charge my phone.', 'আমি আমার ফোন চার্জ করি।'),
+    VerbExample('I charged my phone.', 'আমি আমার ফোন চার্জ করেছিলাম।'),
+    VerbExample('I have charged my phone.', 'আমি আমার ফোন চার্জ করেছি।'),
+    VerbExample('I am charging my phone.', 'আমি আমার ফোন চার্জ করছি।'),
+    VerbExample('I will charge my phone.', 'আমি আমার ফোন চার্জ করব।'),
   ],
   'recycle': [
+    VerbExample('I recycle plastic.', 'আমি প্লাস্টিক পুনর্ব্যবহার করি।'),
+    VerbExample('I recycled plastic.', 'আমি প্লাস্টিক পুনর্ব্যবহার করেছিলাম।'),
     VerbExample(
-      'We recycle plastic bottles every week.',
-      'আমরা প্রতি সপ্তাহে প্লাস্টিকের বোতল পুনর্ব্যবহার করি।',
+      'I have recycled plastic.',
+      'আমি প্লাস্টিক পুনর্ব্যবহার করেছি।',
     ),
-    VerbExample(
-      'They recycled old newspapers yesterday.',
-      'তারা গতকাল পুরোনো সংবাদপত্র পুনর্ব্যবহার করেছিল।',
-    ),
-    VerbExample(
-      'She will recycle glass jars tomorrow.',
-      'সে আগামীকাল কাচের বয়াম পুনর্ব্যবহার করবে।',
-    ),
+    VerbExample('I am recycling plastic.', 'আমি প্লাস্টিক পুনর্ব্যবহার করছি।'),
+    VerbExample('I will recycle plastic.', 'আমি প্লাস্টিক পুনর্ব্যবহার করব।'),
   ],
   'protect': [
-    VerbExample(
-      'We protect trees and wild animals.',
-      'আমরা গাছ ও বন্য প্রাণীদের রক্ষা করি।',
-    ),
-    VerbExample(
-      'The fence protected the garden.',
-      'বেড়াটি বাগানটিকে রক্ষা করেছিল।',
-    ),
-    VerbExample(
-      'Sunscreen will protect your skin.',
-      'সানস্ক্রিন তোমার ত্বক রক্ষা করবে।',
-    ),
+    VerbExample('I protect nature.', 'আমি প্রকৃতিকে রক্ষা করি।'),
+    VerbExample('I protected nature.', 'আমি প্রকৃতিকে রক্ষা করেছিলাম।'),
+    VerbExample('I have protected nature.', 'আমি প্রকৃতিকে রক্ষা করেছি।'),
+    VerbExample('I am protecting nature.', 'আমি প্রকৃতিকে রক্ষা করছি।'),
+    VerbExample('I will protect nature.', 'আমি প্রকৃতিকে রক্ষা করব।'),
   ],
   'breathe': [
+    VerbExample('I breathe fresh air.', 'আমি নির্মল বাতাসে শ্বাস নিই।'),
+    VerbExample('I breathed fresh air.', 'আমি নির্মল বাতাসে শ্বাস নিয়েছিলাম।'),
     VerbExample(
-      'I breathe fresh air every morning.',
-      'আমি প্রতিদিন সকালে তাজা বাতাসে শ্বাস নিই।',
+      'I have breathed fresh air.',
+      'আমি নির্মল বাতাসে শ্বাস নিয়েছি।',
     ),
-    VerbExample(
-      'He breathed slowly and stayed calm.',
-      'সে ধীরে শ্বাস নিল এবং শান্ত থাকল।',
-    ),
-    VerbExample(
-      'The baby is breathing normally now.',
-      'শিশুটি এখন স্বাভাবিকভাবে শ্বাস নিচ্ছে।',
-    ),
+    VerbExample('I am breathing fresh air.', 'আমি নির্মল বাতাসে শ্বাস নিচ্ছি।'),
+    VerbExample('I will breathe fresh air.', 'আমি নির্মল বাতাসে শ্বাস নেব।'),
   ],
   'cure': [
-    VerbExample(
-      'This medicine cures infection quickly.',
-      'এই ওষুধ দ্রুত সংক্রমণ নিরাময় করে।',
-    ),
-    VerbExample(
-      'The doctor cured the patient.',
-      'চিকিৎসক রোগীকে নিরাময় করেছিলেন।',
-    ),
-    VerbExample(
-      'Rest will cure your headache.',
-      'বিশ্রাম তোমার মাথাব্যথা সারিয়ে দেবে।',
-    ),
+    VerbExample('I cure the patient.', 'আমি রোগীকে নিরাময় করি।'),
+    VerbExample('I cured the patient.', 'আমি রোগীকে নিরাময় করেছিলাম।'),
+    VerbExample('I have cured the patient.', 'আমি রোগীকে নিরাময় করেছি।'),
+    VerbExample('I am curing the patient.', 'আমি রোগীকে নিরাময় করছি।'),
+    VerbExample('I will cure the patient.', 'আমি রোগীকে নিরাময় করব।'),
   ],
   'heal': [
-    VerbExample('Wounds heal with proper care.', 'যথাযত যত্নে ক্ষত সেরে ওঠে।'),
-    VerbExample(
-      'His broken arm healed last month.',
-      'গত মাসে তার ভাঙা হাত সেরে উঠেছিল।',
-    ),
-    VerbExample('The wound will heal soon.', 'ক্ষতটি শীঘ্রই সেরে উঠবে।'),
+    VerbExample('I heal quickly.', 'আমি দ্রুত সেরে উঠি।'),
+    VerbExample('I healed quickly.', 'আমি দ্রুত সেরে উঠেছিলাম।'),
+    VerbExample('I have healed quickly.', 'আমি দ্রুত সেরে উঠেছি।'),
+    VerbExample('I am healing quickly.', 'আমি দ্রুত সেরে উঠছি।'),
+    VerbExample('I will heal quickly.', 'আমি দ্রুত সেরে উঠব।'),
   ],
   'suffer': [
-    VerbExample(
-      'Many people suffer from diabetes.',
-      'অনেক মানুষ ডায়াবেটিসে কষ্ট পান।',
-    ),
-    VerbExample(
-      'He suffered from fever last week.',
-      'গত সপ্তাহে সে জ্বরে কষ্ট পেয়েছিল।',
-    ),
-    VerbExample(
-      'Farmers will suffer without rain.',
-      'বৃষ্টি না হলে কৃষকেরা কষ্ট পাবেন।',
-    ),
+    VerbExample('I suffer from fever.', 'আমি জ্বরে ভুগি।'),
+    VerbExample('I suffered from fever.', 'আমি জ্বরে ভুগেছিলাম।'),
+    VerbExample('I have suffered from fever.', 'আমি জ্বরে ভুগেছি।'),
+    VerbExample('I am suffering from fever.', 'আমি জ্বরে ভুগছি।'),
+    VerbExample('I will suffer from fever.', 'আমি জ্বরে ভুগব।'),
   ],
   'prevent': [
-    VerbExample(
-      'Washing hands prevents disease.',
-      'হাত ধোয়া রোগ প্রতিরোধ করে।',
-    ),
-    VerbExample(
-      'The vaccine prevented many illnesses.',
-      'টিকাটি অনেক অসুস্থতা প্রতিরোধ করেছিল।',
-    ),
-    VerbExample(
-      'Regular exercise will prevent heart disease.',
-      'নিয়মিত ব্যায়াম হৃদরোগ প্রতিরোধ করবে।',
-    ),
+    VerbExample('I prevent accidents.', 'আমি দুর্ঘটনা প্রতিরোধ করি।'),
+    VerbExample('I prevented accidents.', 'আমি দুর্ঘটনা প্রতিরোধ করেছিলাম।'),
+    VerbExample('I have prevented accidents.', 'আমি দুর্ঘটনা প্রতিরোধ করেছি।'),
+    VerbExample('I am preventing accidents.', 'আমি দুর্ঘটনা প্রতিরোধ করছি।'),
+    VerbExample('I will prevent accidents.', 'আমি দুর্ঘটনা প্রতিরোধ করব।'),
   ],
   'diagnose': [
-    VerbExample(
-      'Doctors diagnose illness through tests.',
-      'চিকিৎসকরা পরীক্ষার মাধ্যমে অসুস্থতা নির্ণয় করেন।',
-    ),
-    VerbExample(
-      'She diagnosed the disease correctly.',
-      'তিনি রোগটি সঠিকভাবে নির্ণয় করেছিলেন।',
-    ),
-    VerbExample(
-      'The doctor will diagnose the problem tomorrow.',
-      'চিকিৎসক আগামীকাল সমস্যাটি নির্ণয় করবেন।',
-    ),
+    VerbExample('I diagnose the disease.', 'আমি রোগটি নির্ণয় করি।'),
+    VerbExample('I diagnosed the disease.', 'আমি রোগটি নির্ণয় করেছিলাম।'),
+    VerbExample('I have diagnosed the disease.', 'আমি রোগটি নির্ণয় করেছি।'),
+    VerbExample('I am diagnosing the disease.', 'আমি রোগটি নির্ণয় করছি।'),
+    VerbExample('I will diagnose the disease.', 'আমি রোগটি নির্ণয় করব।'),
   ],
   'examine': [
-    VerbExample(
-      'The doctor examines patients every day.',
-      'চিকিৎসক প্রতিদিন রোগীদের পরীক্ষা করেন।',
-    ),
-    VerbExample(
-      'He examined my eyes yesterday.',
-      'গতকাল তিনি আমার চোখ পরীক্ষা করেছিলেন।',
-    ),
-    VerbExample(
-      'They will examine the documents tomorrow.',
-      'তারা আগামীকাল নথিগুলো পরীক্ষা করবে।',
-    ),
+    VerbExample('I examine the patient.', 'আমি রোগীকে পরীক্ষা করি।'),
+    VerbExample('I examined the patient.', 'আমি রোগীকে পরীক্ষা করেছিলাম।'),
+    VerbExample('I have examined the patient.', 'আমি রোগীকে পরীক্ষা করেছি।'),
+    VerbExample('I am examining the patient.', 'আমি রোগীকে পরীক্ষা করছি।'),
+    VerbExample('I will examine the patient.', 'আমি রোগীকে পরীক্ষা করব।'),
   ],
   'export': [
-    VerbExample(
-      'Bangladesh exports garments worldwide.',
-      'বাংলাদেশ সারা বিশ্বে পোশাক রপ্তানি করে।',
-    ),
-    VerbExample(
-      'The company exported rice last year.',
-      'কোম্পানিটি গত বছর চাল রপ্তানি করেছিল।',
-    ),
-    VerbExample(
-      'We will export tea next month.',
-      'আমরা আগামী মাসে চা রপ্তানি করব।',
-    ),
+    VerbExample('I export garments.', 'আমি পোশাক রপ্তানি করি।'),
+    VerbExample('I exported garments.', 'আমি পোশাক রপ্তানি করেছিলাম।'),
+    VerbExample('I have exported garments.', 'আমি পোশাক রপ্তানি করেছি।'),
+    VerbExample('I am exporting garments.', 'আমি পোশাক রপ্তানি করছি।'),
+    VerbExample('I will export garments.', 'আমি পোশাক রপ্তানি করব।'),
   ],
   'import': [
-    VerbExample(
-      'We import machinery from abroad.',
-      'আমরা বিদেশ থেকে যন্ত্রপাতি আমদানি করি।',
-    ),
-    VerbExample(
-      'They imported wheat last year.',
-      'তারা গত বছর গম আমদানি করেছিল।',
-    ),
-    VerbExample(
-      'The shop will import new phones soon.',
-      'দোকানটি শীঘ্রই নতুন ফোন আমদানি করবে।',
-    ),
+    VerbExample('I import rice.', 'আমি চাল আমদানি করি।'),
+    VerbExample('I imported rice.', 'আমি চাল আমদানি করেছিলাম।'),
+    VerbExample('I have imported rice.', 'আমি চাল আমদানি করেছি।'),
+    VerbExample('I am importing rice.', 'আমি চাল আমদানি করছি।'),
+    VerbExample('I will import rice.', 'আমি চাল আমদানি করব।'),
   ],
   'invest': [
-    VerbExample(
-      'I invest money for the future.',
-      'আমি ভবিষ্যতের জন্য টাকা বিনিয়োগ করি।',
-    ),
-    VerbExample(
-      'He invested in a small business.',
-      'সে একটি ছোট ব্যবসায় বিনিয়োগ করেছিল।',
-    ),
-    VerbExample(
-      'She will invest wisely next year.',
-      'সে আগামী বছর বুদ্ধিমত্তার সঙ্গে বিনিয়োগ করবে।',
-    ),
+    VerbExample('I invest money.', 'আমি টাকা বিনিয়োগ করি।'),
+    VerbExample('I invested money.', 'আমি টাকা বিনিয়োগ করেছিলাম।'),
+    VerbExample('I have invested money.', 'আমি টাকা বিনিয়োগ করেছি।'),
+    VerbExample('I am investing money.', 'আমি টাকা বিনিয়োগ করছি।'),
+    VerbExample('I will invest money.', 'আমি টাকা বিনিয়োগ করব।'),
   ],
   'resign': [
+    VerbExample('I resign from my job.', 'আমি আমার চাকরি থেকে পদত্যাগ করি।'),
     VerbExample(
-      'Workers resign for better jobs.',
-      'শ্রমিকেরা ভালো চাকরির জন্য পদত্যাগ করেন।',
+      'I resigned from my job.',
+      'আমি আমার চাকরি থেকে পদত্যাগ করেছিলাম।',
     ),
     VerbExample(
-      'He resigned from his job yesterday.',
-      'সে গতকাল তার চাকরি থেকে পদত্যাগ করেছিল।',
+      'I have resigned from my job.',
+      'আমি আমার চাকরি থেকে পদত্যাগ করেছি।',
     ),
-    VerbExample('She will resign next month.', 'সে আগামী মাসে পদত্যাগ করবে।'),
+    VerbExample(
+      'I am resigning from my job.',
+      'আমি আমার চাকরি থেকে পদত্যাগ করছি।',
+    ),
+    VerbExample(
+      'I will resign from my job.',
+      'আমি আমার চাকরি থেকে পদত্যাগ করব।',
+    ),
   ],
   'hire': [
-    VerbExample(
-      'We hire skilled workers regularly.',
-      'আমরা নিয়মিত দক্ষ শ্রমিক নিয়োগ দিই।',
-    ),
-    VerbExample(
-      'The company hired ten people last week.',
-      'গত সপ্তাহে কোম্পানিটি দশজনকে নিয়োগ দিয়েছিল।',
-    ),
-    VerbExample(
-      'They will hire a new manager tomorrow.',
-      'তারা আগামীকাল একজন নতুন ব্যবস্থাপক নিয়োগ দেবে।',
-    ),
+    VerbExample('I hire a worker.', 'আমি একজন কর্মী নিয়োগ দিই।'),
+    VerbExample('I hired a worker.', 'আমি একজন কর্মী নিয়োগ দিয়েছিলাম।'),
+    VerbExample('I have hired a worker.', 'আমি একজন কর্মী নিয়োগ দিয়েছি।'),
+    VerbExample('I am hiring a worker.', 'আমি একজন কর্মী নিয়োগ দিচ্ছি।'),
+    VerbExample('I will hire a worker.', 'আমি একজন কর্মী নিয়োগ দেব।'),
   ],
   'earn': [
-    VerbExample(
-      'She earns money through freelancing.',
-      'তিনি ফ্রিল্যান্সিং করে টাকা উপার্জন করেন।',
-    ),
-    VerbExample(
-      'I earned some money last month.',
-      'গত মাসে আমি কিছু টাকা উপার্জন করেছিলাম।',
-    ),
-    VerbExample(
-      'He will earn more next year.',
-      'সে আগামী বছর আরও বেশি উপার্জন করবে।',
-    ),
+    VerbExample('I earn money.', 'আমি টাকা উপার্জন করি।'),
+    VerbExample('I earned money.', 'আমি টাকা উপার্জন করেছিলাম।'),
+    VerbExample('I have earned money.', 'আমি টাকা উপার্জন করেছি।'),
+    VerbExample('I am earning money.', 'আমি টাকা উপার্জন করছি।'),
+    VerbExample('I will earn money.', 'আমি টাকা উপার্জন করব।'),
   ],
   'negotiate': [
-    VerbExample(
-      'We negotiate prices with suppliers.',
-      'আমরা সরবরাহকারীদের সঙ্গে দাম নিয়ে আলোচনা করি।',
-    ),
-    VerbExample(
-      'They negotiated a good deal yesterday.',
-      'তারা গতকাল একটি ভালো চুক্তি আলোচনা করে ঠিক করেছিল।',
-    ),
-    VerbExample(
-      'I will negotiate with the landlord tomorrow.',
-      'আগামীকাল আমি বাড়িওয়ালার সঙ্গে আলোচনা করব।',
-    ),
+    VerbExample('I negotiate the price.', 'আমি দাম নিয়ে আলোচনা করি।'),
+    VerbExample('I negotiated the price.', 'আমি দাম নিয়ে আলোচনা করেছিলাম।'),
+    VerbExample('I have negotiated the price.', 'আমি দাম নিয়ে আলোচনা করেছি।'),
+    VerbExample('I am negotiating the price.', 'আমি দাম নিয়ে আলোচনা করছি।'),
+    VerbExample('I will negotiate the price.', 'আমি দাম নিয়ে আলোচনা করব।'),
   ],
   'accept': [
-    VerbExample(
-      'I accept your kind invitation.',
-      'আমি তোমার আন্তরিক আমন্ত্রণ গ্রহণ করি।',
-    ),
-    VerbExample(
-      'She accepted the job offer yesterday.',
-      'সে গতকাল চাকরির প্রস্তাবটি গ্রহণ করেছিল।',
-    ),
-    VerbExample(
-      'We will accept your proposal tomorrow.',
-      'আমরা আগামীকাল তোমার প্রস্তাব গ্রহণ করব।',
-    ),
+    VerbExample('I accept the offer.', 'আমি প্রস্তাবটি গ্রহণ করি।'),
+    VerbExample('I accepted the offer.', 'আমি প্রস্তাবটি গ্রহণ করেছিলাম।'),
+    VerbExample('I have accepted the offer.', 'আমি প্রস্তাবটি গ্রহণ করেছি।'),
+    VerbExample('I am accepting the offer.', 'আমি প্রস্তাবটি গ্রহণ করছি।'),
+    VerbExample('I will accept the offer.', 'আমি প্রস্তাবটি গ্রহণ করব।'),
   ],
   'achieve': [
-    VerbExample(
-      'Hard work helps us achieve success.',
-      'কঠোর পরিশ্রম আমাদের সাফল্য অর্জনে সাহায্য করে।',
-    ),
-    VerbExample(
-      'He achieved his goal last year.',
-      'গত বছর সে তার লক্ষ্য অর্জন করেছিল।',
-    ),
-    VerbExample(
-      'You will achieve great things one day.',
-      'একদিন তুমি বড় কিছু অর্জন করবে।',
-    ),
+    VerbExample('I achieve my goal.', 'আমি আমার লক্ষ্য অর্জন করি।'),
+    VerbExample('I achieved my goal.', 'আমি আমার লক্ষ্য অর্জন করেছিলাম।'),
+    VerbExample('I have achieved my goal.', 'আমি আমার লক্ষ্য অর্জন করেছি।'),
+    VerbExample('I am achieving my goal.', 'আমি আমার লক্ষ্য অর্জন করছি।'),
+    VerbExample('I will achieve my goal.', 'আমি আমার লক্ষ্য অর্জন করব।'),
   ],
   'allow': [
-    VerbExample(
-      'My parents allow me to play daily.',
-      'আমার বাবা-মা আমাকে প্রতিদিন খেলতে দেন।',
-    ),
-    VerbExample(
-      'The teacher allowed us to leave early.',
-      'শিক্ষক আমাদের তাড়াতাড়ি যেতে দিয়েছিলেন।',
-    ),
-    VerbExample(
-      'They will allow visitors tomorrow.',
-      'তারা আগামীকাল দর্শনার্থীদের অনুমতি দেবে।',
-    ),
+    VerbExample('I allow him to go.', 'আমি তাকে যেতে অনুমতি দিই।'),
+    VerbExample('I allowed him to go.', 'আমি তাকে যেতে অনুমতি দিয়েছিলাম।'),
+    VerbExample('I have allowed him to go.', 'আমি তাকে যেতে অনুমতি দিয়েছি।'),
+    VerbExample('I am allowing him to go.', 'আমি তাকে যেতে অনুমতি দিচ্ছি।'),
+    VerbExample('I will allow him to go.', 'আমি তাকে যেতে অনুমতি দেব।'),
   ],
   'ask': [
-    VerbExample('I ask questions in class.', 'আমি ক্লাসে প্রশ্ন জিজ্ঞাসা করি।'),
-    VerbExample(
-      'She asked me about my family.',
-      'সে আমার পরিবার সম্পর্কে জিজ্ঞাসা করেছিল।',
-    ),
-    VerbExample(
-      'I will ask my teacher tomorrow.',
-      'আগামীকাল আমি আমার শিক্ষককে জিজ্ঞাসা করব।',
-    ),
+    VerbExample('I ask a question.', 'আমি একটি প্রশ্ন জিজ্ঞাসা করি।'),
+    VerbExample('I asked a question.', 'আমি একটি প্রশ্ন জিজ্ঞাসা করেছিলাম।'),
+    VerbExample('I have asked a question.', 'আমি একটি প্রশ্ন জিজ্ঞাসা করেছি।'),
+    VerbExample('I am asking a question.', 'আমি একটি প্রশ্ন জিজ্ঞাসা করছি।'),
+    VerbExample('I will ask a question.', 'আমি একটি প্রশ্ন জিজ্ঞাসা করব।'),
   ],
   'become': [
-    VerbExample('She wants to become a doctor.', 'তিনি ডাক্তার হতে চান।'),
-    VerbExample('He became a teacher last year.', 'গত বছর সে শিক্ষক হয়েছিল।'),
-    VerbExample('You will become successful one day.', 'একদিন তুমি সফল হবে।'),
+    VerbExample('I become happy.', 'আমি খুশি হই।'),
+    VerbExample('I became happy.', 'আমি খুশি হয়েছিলাম।'),
+    VerbExample('I have become happy.', 'আমি খুশি হয়েছি।'),
+    VerbExample('I am becoming happy.', 'আমি খুশি হচ্ছি।'),
+    VerbExample('I will become happy.', 'আমি খুশি হব।'),
   ],
   'begin': [
-    VerbExample('Classes begin at nine today.', 'আজ নয়টায় ক্লাস শুরু হয়।'),
-    VerbExample(
-      'The meeting began late yesterday.',
-      'গতকাল সভাটি দেরিতে শুরু হয়েছিল।',
-    ),
-    VerbExample('The exam will begin tomorrow.', 'আগামীকাল পরীক্ষা শুরু হবে।'),
+    VerbExample('I begin my work.', 'আমি আমার কাজ শুরু করি।'),
+    VerbExample('I began my work.', 'আমি আমার কাজ শুরু করেছিলাম।'),
+    VerbExample('I have begun my work.', 'আমি আমার কাজ শুরু করেছি।'),
+    VerbExample('I am beginning my work.', 'আমি আমার কাজ শুরু করছি।'),
+    VerbExample('I will begin my work.', 'আমি আমার কাজ শুরু করব।'),
   ],
   'believe': [
-    VerbExample(
-      'I believe your honest words.',
-      'আমি তোমার সৎ কথায় বিশ্বাস করি।',
-    ),
-    VerbExample(
-      'She believed the story yesterday.',
-      'সে গতকাল গল্পটি বিশ্বাস করেছিল।',
-    ),
-    VerbExample(
-      'They will believe the truth soon.',
-      'তারা শীঘ্রই সত্যটি বিশ্বাস করবে।',
-    ),
+    VerbExample('I believe you.', 'আমি তোমাকে বিশ্বাস করি।'),
+    VerbExample('I believed you.', 'আমি তোমাকে বিশ্বাস করেছিলাম।'),
+    VerbExample('I have believed you.', 'আমি তোমাকে বিশ্বাস করেছি।'),
+    VerbExample('I am believing you.', 'আমি তোমাকে বিশ্বাস করছি।'),
+    VerbExample('I will believe you.', 'আমি তোমাকে বিশ্বাস করব।'),
   ],
   'borrow': [
-    VerbExample(
-      'I borrow books from the library.',
-      'আমি লাইব্রেরি থেকে বই ধার নিই।',
-    ),
-    VerbExample(
-      'He borrowed my pen yesterday.',
-      'সে গতকাল আমার কলমটি ধার নিয়েছিল।',
-    ),
-    VerbExample(
-      'I will borrow your notebook tomorrow.',
-      'আগামীকাল আমি তোমার খাতাটি ধার নেব।',
-    ),
+    VerbExample('I borrow a book.', 'আমি একটি বই ধার নিই।'),
+    VerbExample('I borrowed a book.', 'আমি একটি বই ধার নিয়েছিলাম।'),
+    VerbExample('I have borrowed a book.', 'আমি একটি বই ধার নিয়েছি।'),
+    VerbExample('I am borrowing a book.', 'আমি একটি বই ধার নিচ্ছি।'),
+    VerbExample('I will borrow a book.', 'আমি একটি বই ধার নেব।'),
   ],
   'bring': [
-    VerbExample(
-      'I bring my lunch to school daily.',
-      'আমি প্রতিদিন স্কুলে আমার দুপুরের খাবার নিয়ে আসি।',
-    ),
-    VerbExample(
-      'She brought flowers for mother.',
-      'সে মায়ের জন্য ফুল নিয়ে এসেছিল।',
-    ),
-    VerbExample(
-      'He will bring his book tomorrow.',
-      'সে আগামীকাল তার বইটি নিয়ে আসবে।',
-    ),
+    VerbExample('I bring my bag.', 'আমি আমার ব্যাগ নিয়ে আসি।'),
+    VerbExample('I brought my bag.', 'আমি আমার ব্যাগ নিয়ে এসেছিলাম।'),
+    VerbExample('I have brought my bag.', 'আমি আমার ব্যাগ নিয়ে এসেছি।'),
+    VerbExample('I am bringing my bag.', 'আমি আমার ব্যাগ নিয়ে আসছি।'),
+    VerbExample('I will bring my bag.', 'আমি আমার ব্যাগ নিয়ে আসব।'),
   ],
   'build': [
-    VerbExample(
-      'They build houses in our village.',
-      'তারা আমাদের গ্রামে বাড়ি তৈরি করে।',
-    ),
-    VerbExample(
-      'We built a new house last year.',
-      'গত বছর আমরা একটি নতুন বাড়ি তৈরি করেছিলাম।',
-    ),
-    VerbExample(
-      'The workers are building a bridge now.',
-      'শ্রমিকেরা এখন একটি সেতু তৈরি করছে।',
-    ),
+    VerbExample('I build a house.', 'আমি একটি বাড়ি তৈরি করি।'),
+    VerbExample('I built a house.', 'আমি একটি বাড়ি তৈরি করেছিলাম।'),
+    VerbExample('I have built a house.', 'আমি একটি বাড়ি তৈরি করেছি।'),
+    VerbExample('I am building a house.', 'আমি একটি বাড়ি তৈরি করছি।'),
+    VerbExample('I will build a house.', 'আমি একটি বাড়ি তৈরি করব।'),
   ],
   'call': [
-    VerbExample(
-      'I call my mother every day.',
-      'আমি প্রতিদিন আমার মাকে ফোন করি।',
-    ),
-    VerbExample('He called me last night.', 'গত রাতে সে আমাকে ফোন করেছিল।'),
-    VerbExample('She will call you tomorrow.', 'সে আগামীকাল তোমাকে ফোন করবে।'),
+    VerbExample('I call my mother.', 'আমি আমার মাকে ফোন করি।'),
+    VerbExample('I called my mother.', 'আমি আমার মাকে ফোন করেছিলাম।'),
+    VerbExample('I have called my mother.', 'আমি আমার মাকে ফোন করেছি।'),
+    VerbExample('I am calling my mother.', 'আমি আমার মাকে ফোন করছি।'),
+    VerbExample('I will call my mother.', 'আমি আমার মাকে ফোন করব।'),
   ],
   'catch': [
-    VerbExample(
-      'I catch the bus at eight daily.',
-      'আমি প্রতিদিন আটটায় বাস ধরি।',
-    ),
-    VerbExample(
-      'He caught a big fish yesterday.',
-      'সে গতকাল একটি বড় মাছ ধরেছিল।',
-    ),
-    VerbExample(
-      'She will catch the train tomorrow.',
-      'সে আগামীকাল ট্রেনটি ধরবে।',
-    ),
+    VerbExample('I catch the ball.', 'আমি বলটি ধরি।'),
+    VerbExample('I caught the ball.', 'আমি বলটি ধরেছিলাম।'),
+    VerbExample('I have caught the ball.', 'আমি বলটি ধরেছি।'),
+    VerbExample('I am catching the ball.', 'আমি বলটি ধরছি।'),
+    VerbExample('I will catch the ball.', 'আমি বলটি ধরব।'),
   ],
   'change': [
-    VerbExample(
-      'I change my clothes after school.',
-      'স্কুলের পর আমি জামাকাপড় বদলে নিই।',
-    ),
-    VerbExample(
-      'She changed her plan yesterday.',
-      'সে গতকাল তার পরিকল্পনা বদলে ফেলেছিল।',
-    ),
-    VerbExample(
-      'The weather will change tomorrow.',
-      'আগামীকাল আবহাওয়া বদলে যাবে।',
-    ),
+    VerbExample('I change my clothes.', 'আমি আমার পোশাক বদলাই।'),
+    VerbExample('I changed my clothes.', 'আমি আমার পোশাক বদলিয়েছিলাম।'),
+    VerbExample('I have changed my clothes.', 'আমি আমার পোশাক বদলিয়েছি।'),
+    VerbExample('I am changing my clothes.', 'আমি আমার পোশাক বদলাচ্ছি।'),
+    VerbExample('I will change my clothes.', 'আমি আমার পোশাক বদলাব।'),
   ],
   'choose': [
-    VerbExample(
-      'I choose fresh vegetables daily.',
-      'আমি প্রতিদিন তাজা সবজি বেছে নিই।',
-    ),
-    VerbExample(
-      'He chose the red shirt yesterday.',
-      'সে গতকাল লাল শার্টটি বেছে নিয়েছিল।',
-    ),
-    VerbExample(
-      'We will choose a leader tomorrow.',
-      'আমরা আগামীকাল একজন নেতা বেছে নেব।',
-    ),
+    VerbExample('I choose a book.', 'আমি একটি বই বেছে নিই।'),
+    VerbExample('I chose a book.', 'আমি একটি বই বেছে নিয়েছিলাম।'),
+    VerbExample('I have chosen a book.', 'আমি একটি বই বেছে নিয়েছি।'),
+    VerbExample('I am choosing a book.', 'আমি একটি বই বেছে নিচ্ছি।'),
+    VerbExample('I will choose a book.', 'আমি একটি বই বেছে নেব।'),
   ],
   'decide': [
-    VerbExample(
-      'We decide everything together.',
-      'আমরা সবকিছু একসঙ্গে সিদ্ধান্ত নিই।',
-    ),
-    VerbExample(
-      'She decided to study medicine.',
-      'সে চিকিৎসাবিদ্যা পড়ার সিদ্ধান্ত নিয়েছিল।',
-    ),
-    VerbExample('They will decide tomorrow.', 'তারা আগামীকাল সিদ্ধান্ত নেবে।'),
+    VerbExample('I decide today.', 'আমি আজ সিদ্ধান্ত নিই।'),
+    VerbExample('I decided today.', 'আমি আজ সিদ্ধান্ত নিয়েছিলাম।'),
+    VerbExample('I have decided today.', 'আমি আজ সিদ্ধান্ত নিয়েছি।'),
+    VerbExample('I am deciding today.', 'আমি আজ সিদ্ধান্ত নিচ্ছি।'),
+    VerbExample('I will decide today.', 'আমি আজ সিদ্ধান্ত নেব।'),
   ],
   'develop': [
-    VerbExample(
-      'Reading develops our mind.',
-      'পড়াশোনা আমাদের মনকে উন্নত করে।',
-    ),
-    VerbExample(
-      'The city developed quickly last year.',
-      'গত বছর শহরটি দ্রুত উন্নত হয়েছিল।',
-    ),
-    VerbExample(
-      'Practice will develop your skills.',
-      'অনুশীলন তোমার দক্ষতা বাড়াবে।',
-    ),
+    VerbExample('I develop an app.', 'আমি একটি অ্যাপ উন্নত করি।'),
+    VerbExample('I developed an app.', 'আমি একটি অ্যাপ উন্নত করেছিলাম।'),
+    VerbExample('I have developed an app.', 'আমি একটি অ্যাপ উন্নত করেছি।'),
+    VerbExample('I am developing an app.', 'আমি একটি অ্যাপ উন্নত করছি।'),
+    VerbExample('I will develop an app.', 'আমি একটি অ্যাপ উন্নত করব।'),
   ],
   'discover': [
     VerbExample(
-      'Scientists discover new things every year.',
-      'বিজ্ঞানীরা প্রতি বছর নতুন জিনিস আবিষ্কার করেন।',
+      'I discover a new place.',
+      'আমি একটি নতুন জায়গা আবিষ্কার করি।',
     ),
     VerbExample(
-      'They discovered a new place yesterday.',
-      'তারা গতকাল একটি নতুন জায়গা আবিষ্কার করেছিল।',
+      'I discovered a new place.',
+      'আমি একটি নতুন জায়গা আবিষ্কার করেছিলাম।',
     ),
     VerbExample(
-      'We will discover the truth soon.',
-      'আমরা শীঘ্রই সত্যটি আবিষ্কার করব।',
+      'I have discovered a new place.',
+      'আমি একটি নতুন জায়গা আবিষ্কার করেছি।',
+    ),
+    VerbExample(
+      'I am discovering a new place.',
+      'আমি একটি নতুন জায়গা আবিষ্কার করছি।',
+    ),
+    VerbExample(
+      'I will discover a new place.',
+      'আমি একটি নতুন জায়গা আবিষ্কার করব।',
     ),
   ],
   'find': [
-    VerbExample(
-      'I always find time to read.',
-      'আমি সবসময় পড়ার সময় বের করে নিই।',
-    ),
-    VerbExample(
-      'He found his lost keys yesterday.',
-      'সে গতকাল তার হারানো চাবিগুলো খুঁজে পেয়েছিল।',
-    ),
-    VerbExample(
-      'She will find a good job soon.',
-      'সে শীঘ্রই একটি ভালো চাকরি পাবে।',
-    ),
+    VerbExample('I find my keys.', 'আমি আমার চাবি খুঁজে পাই।'),
+    VerbExample('I found my keys.', 'আমি আমার চাবি খুঁজে পেয়েছিলাম।'),
+    VerbExample('I have found my keys.', 'আমি আমার চাবি খুঁজে পেয়েছি।'),
+    VerbExample('I am finding my keys.', 'আমি আমার চাবি খুঁজে পাচ্ছি।'),
+    VerbExample('I will find my keys.', 'আমি আমার চাবি খুঁজে পাব।'),
   ],
   'finish': [
-    VerbExample(
-      'I finish my homework before dinner.',
-      'রাতের খাবারের আগে আমি বাড়ির কাজ শেষ করি।',
-    ),
-    VerbExample(
-      'We finished the work yesterday.',
-      'আমরা গতকাল কাজটি শেষ করেছিলাম।',
-    ),
-    VerbExample(
-      'She will finish the book tomorrow.',
-      'সে আগামীকাল বইটি শেষ করবে।',
-    ),
+    VerbExample('I finish my work.', 'আমি আমার কাজ শেষ করি।'),
+    VerbExample('I finished my work.', 'আমি আমার কাজ শেষ করেছিলাম।'),
+    VerbExample('I have finished my work.', 'আমি আমার কাজ শেষ করেছি।'),
+    VerbExample('I am finishing my work.', 'আমি আমার কাজ শেষ করছি।'),
+    VerbExample('I will finish my work.', 'আমি আমার কাজ শেষ করব।'),
   ],
   'follow': [
-    VerbExample(
-      'I follow the school rules.',
-      'আমি বিদ্যালয়ের নিয়ম মেনে চলি।',
-    ),
-    VerbExample(
-      'He followed his father\'s advice.',
-      'সে তার বাবার উপদেশ মেনে চলেছিল।',
-    ),
-    VerbExample(
-      'We will follow the instructions tomorrow.',
-      'আমরা আগামীকাল নির্দেশনা মেনে চলব।',
-    ),
+    VerbExample('I follow the rules.', 'আমি নিয়মগুলো অনুসরণ করি।'),
+    VerbExample('I followed the rules.', 'আমি নিয়মগুলো অনুসরণ করেছিলাম।'),
+    VerbExample('I have followed the rules.', 'আমি নিয়মগুলো অনুসরণ করেছি।'),
+    VerbExample('I am following the rules.', 'আমি নিয়মগুলো অনুসরণ করছি।'),
+    VerbExample('I will follow the rules.', 'আমি নিয়মগুলো অনুসরণ করব।'),
   ],
   'give': [
-    VerbExample('I give food to the poor.', 'আমি গরিবদের খাবার দিই।'),
-    VerbExample(
-      'She gave me a gift yesterday.',
-      'সে গতকাল আমাকে একটি উপহার দিয়েছিল।',
-    ),
-    VerbExample(
-      'They will give prizes tomorrow.',
-      'তারা আগামীকাল পুরস্কার দেবে।',
-    ),
+    VerbExample('I give you a book.', 'আমি তোমাকে একটি বই দিই।'),
+    VerbExample('I gave you a book.', 'আমি তোমাকে একটি বই দিয়েছিলাম।'),
+    VerbExample('I have given you a book.', 'আমি তোমাকে একটি বই দিয়েছি।'),
+    VerbExample('I am giving you a book.', 'আমি তোমাকে একটি বই দিচ্ছি।'),
+    VerbExample('I will give you a book.', 'আমি তোমাকে একটি বই দেব।'),
   ],
   'grow': [
-    VerbExample('Plants grow in sunlight.', 'গাছপালা সূর্যের আলোতে বেড়ে ওঠে।'),
-    VerbExample('The tree grew very tall.', 'গাছটি অনেক লম্বা হয়েছিল।'),
-    VerbExample('Rice will grow well this season.', 'এই মৌসুমে ধান ভালো হবে।'),
+    VerbExample('I grow vegetables.', 'আমি সবজি চাষ করি।'),
+    VerbExample('I grew vegetables.', 'আমি সবজি চাষ করেছিলাম।'),
+    VerbExample('I have grown vegetables.', 'আমি সবজি চাষ করেছি।'),
+    VerbExample('I am growing vegetables.', 'আমি সবজি চাষ করছি।'),
+    VerbExample('I will grow vegetables.', 'আমি সবজি চাষ করব।'),
   ],
   'happen': [
-    VerbExample(
-      'Accidents happen on busy roads.',
-      'ব্যস্ত রাস্তায় দুর্ঘটনা ঘটে।',
-    ),
-    VerbExample(
-      'Something strange happened yesterday.',
-      'গতকাল অদ্ভুত কিছু ঘটেছিল।',
-    ),
-    VerbExample(
-      'Something good will happen tomorrow.',
-      'আগামীকাল ভালো কিছু ঘটবে।',
-    ),
+    VerbExample('This happens often.', 'এটা প্রায়ই ঘটে।'),
+    VerbExample('This happened yesterday.', 'এটা গতকাল ঘটেছিল।'),
+    VerbExample('This has happened before.', 'এটা আগেও ঘটেছে।'),
+    VerbExample('This is happening now.', 'এটা এখন ঘটছে।'),
+    VerbExample('This will happen again.', 'এটা আবার ঘটবে।'),
   ],
   'help': [
-    VerbExample(
-      'I help my mother daily.',
-      'আমি প্রতিদিন আমার মাকে সাহায্য করি।',
-    ),
-    VerbExample(
-      'He helped the old man yesterday.',
-      'সে গতকাল বৃদ্ধ লোকটিকে সাহায্য করেছিল।',
-    ),
-    VerbExample(
-      'We will help you tomorrow.',
-      'আমরা আগামীকাল তোমাকে সাহায্য করব।',
-    ),
+    VerbExample('I help my friend.', 'আমি আমার বন্ধুকে সাহায্য করি।'),
+    VerbExample('I helped my friend.', 'আমি আমার বন্ধুকে সাহায্য করেছিলাম।'),
+    VerbExample('I have helped my friend.', 'আমি আমার বন্ধুকে সাহায্য করেছি।'),
+    VerbExample('I am helping my friend.', 'আমি আমার বন্ধুকে সাহায্য করছি।'),
+    VerbExample('I will help my friend.', 'আমি আমার বন্ধুকে সাহায্য করব।'),
   ],
   'hope': [
-    VerbExample('I hope you succeed soon.', 'আমি আশা করি তুমি শীঘ্রই সফল হবে।'),
-    VerbExample(
-      'We hoped for good weather yesterday.',
-      'গতকাল আমরা ভালো আবহাওয়ার আশা করেছিলাম।',
-    ),
-    VerbExample('I am hoping for good news.', 'আমি ভালো খবরের আশা করছি।'),
+    VerbExample('I hope for the best.', 'আমি ভালোর আশা করি।'),
+    VerbExample('I hoped for the best.', 'আমি ভালোর আশা করেছিলাম।'),
+    VerbExample('I have hoped for the best.', 'আমি ভালোর আশা করেছি।'),
+    VerbExample('I am hoping for the best.', 'আমি ভালোর আশা করছি।'),
+    VerbExample('I will hope for the best.', 'আমি ভালোর আশা করব।'),
   ],
   'improve': [
+    VerbExample('I improve my English.', 'আমি আমার ইংরেজির উন্নতি করি।'),
+    VerbExample('I improved my English.', 'আমি আমার ইংরেজির উন্নতি করেছিলাম।'),
     VerbExample(
-      'Practice improves our English.',
-      'অনুশীলন আমাদের ইংরেজি উন্নত করে।',
+      'I have improved my English.',
+      'আমি আমার ইংরেজির উন্নতি করেছি।',
     ),
-    VerbExample(
-      'He improved his handwriting last month.',
-      'গত মাসে সে তার হাতের লেখা উন্নত করেছিল।',
-    ),
-    VerbExample(
-      'Your health will improve soon.',
-      'তোমার স্বাস্থ্য শীঘ্রই উন্নত হবে।',
-    ),
+    VerbExample('I am improving my English.', 'আমি আমার ইংরেজির উন্নতি করছি।'),
+    VerbExample('I will improve my English.', 'আমি আমার ইংরেজির উন্নতি করব।'),
   ],
   'include': [
+    VerbExample('I include your name.', 'আমি তোমার নাম অন্তর্ভুক্ত করি।'),
+    VerbExample('I included your name.', 'আমি তোমার নাম অন্তর্ভুক্ত করেছিলাম।'),
     VerbExample(
-      'The price includes breakfast.',
-      'দামের মধ্যে সকালের নাশতা অন্তর্ভুক্ত আছে।',
+      'I have included your name.',
+      'আমি তোমার নাম অন্তর্ভুক্ত করেছি।',
     ),
-    VerbExample(
-      'She included my name in the list.',
-      'সে তালিকায় আমার নাম অন্তর্ভুক্ত করেছিল।',
-    ),
-    VerbExample(
-      'We will include everyone tomorrow.',
-      'আমরা আগামীকাল সবাইকে অন্তর্ভুক্ত করব।',
-    ),
+    VerbExample('I am including your name.', 'আমি তোমার নাম অন্তর্ভুক্ত করছি।'),
+    VerbExample('I will include your name.', 'আমি তোমার নাম অন্তর্ভুক্ত করব।'),
   ],
   'live': [
-    VerbExample('We live in Dhaka city.', 'আমরা ঢাকা শহরে বাস করি।'),
-    VerbExample('He lived in a village before.', 'সে আগে একটি গ্রামে বাস করত।'),
-    VerbExample(
-      'They will live abroad next year.',
-      'তারা আগামী বছর বিদেশে বাস করবে।',
-    ),
+    VerbExample('I live in Dhaka.', 'আমি ঢাকায় বাস করি।'),
+    VerbExample('I lived in Dhaka.', 'আমি ঢাকায় বাস করেছিলাম।'),
+    VerbExample('I have lived in Dhaka.', 'আমি ঢাকায় বাস করেছি।'),
+    VerbExample('I am living in Dhaka.', 'আমি ঢাকায় বাস করছি।'),
+    VerbExample('I will live in Dhaka.', 'আমি ঢাকায় বাস করব।'),
   ],
   'meet': [
-    VerbExample(
-      'I meet my friends every Friday.',
-      'আমি প্রতি শুক্রবার বন্ধুদের সঙ্গে দেখা করি।',
-    ),
-    VerbExample(
-      'She met her teacher yesterday.',
-      'সে গতকাল তার শিক্ষকের সঙ্গে দেখা করেছিল।',
-    ),
-    VerbExample(
-      'I will meet you tomorrow.',
-      'আগামীকাল আমি তোমার সঙ্গে দেখা করব।',
-    ),
+    VerbExample('I meet my friend.', 'আমি আমার বন্ধুর সঙ্গে দেখা করি।'),
+    VerbExample('I met my friend.', 'আমি আমার বন্ধুর সঙ্গে দেখা করেছিলাম।'),
+    VerbExample('I have met my friend.', 'আমি আমার বন্ধুর সঙ্গে দেখা করেছি।'),
+    VerbExample('I am meeting my friend.', 'আমি আমার বন্ধুর সঙ্গে দেখা করছি।'),
+    VerbExample('I will meet my friend.', 'আমি আমার বন্ধুর সঙ্গে দেখা করব।'),
   ],
   'need': [
-    VerbExample('I need some fresh water.', 'আমার কিছু বিশুদ্ধ পানি প্রয়োজন।'),
-    VerbExample(
-      'He needed help yesterday.',
-      'গতকাল তার সাহায্যের প্রয়োজন হয়েছিল।',
-    ),
-    VerbExample(
-      'We will need more time tomorrow.',
-      'আগামীকাল আমাদের আরও সময় লাগবে।',
-    ),
+    VerbExample('I need help.', 'আমি সাহায্য চাই।'),
+    VerbExample('I needed help.', 'আমি সাহায্য চেয়েছিলাম।'),
+    VerbExample('I have needed help.', 'আমি সাহায্য চেয়েছি।'),
+    VerbExample('I am needing help.', 'আমি সাহায্য চাইছি।'),
+    VerbExample('I will need help.', 'আমি সাহায্য চাইব।'),
   ],
   'play': [
-    VerbExample('Children play in the field.', 'শিশুরা মাঠে খেলা করে।'),
-    VerbExample(
-      'We played cricket yesterday.',
-      'আমরা গতকাল ক্রিকেট খেলেছিলাম।',
-    ),
-    VerbExample('They are playing football now.', 'তারা এখন ফুটবল খেলছে।'),
+    VerbExample('I play football.', 'আমি ফুটবল খেলি।'),
+    VerbExample('I played football.', 'আমি ফুটবল খেলেছিলাম।'),
+    VerbExample('I have played football.', 'আমি ফুটবল খেলেছি।'),
+    VerbExample('I am playing football.', 'আমি ফুটবল খেলছি।'),
+    VerbExample('I will play football.', 'আমি ফুটবল খেলব।'),
   ],
   'prepare': [
+    VerbExample('I prepare for the exam.', 'আমি পরীক্ষার জন্য প্রস্তুতি নিই।'),
     VerbExample(
-      'I prepare for my exam daily.',
-      'আমি প্রতিদিন পরীক্ষার জন্য প্রস্তুতি নিই।',
+      'I prepared for the exam.',
+      'আমি পরীক্ষার জন্য প্রস্তুতি নিয়েছিলাম।',
     ),
     VerbExample(
-      'Mother prepared delicious food yesterday.',
-      'মা গতকাল মজার খাবার তৈরি করেছিলেন।',
+      'I have prepared for the exam.',
+      'আমি পরীক্ষার জন্য প্রস্তুতি নিয়েছি।',
     ),
     VerbExample(
-      'We are preparing for Eid now.',
-      'আমরা এখন ঈদের জন্য প্রস্তুতি নিচ্ছি।',
+      'I am preparing for the exam.',
+      'আমি পরীক্ষার জন্য প্রস্তুতি নিচ্ছি।',
+    ),
+    VerbExample(
+      'I will prepare for the exam.',
+      'আমি পরীক্ষার জন্য প্রস্তুতি নেব।',
     ),
   ],
   'send': [
-    VerbExample(
-      'I send messages to my friends daily.',
-      'আমি প্রতিদিন বন্ধুদের বার্তা পাঠাই।',
-    ),
-    VerbExample(
-      'She sent me a letter yesterday.',
-      'সে গতকাল আমাকে একটি চিঠি পাঠিয়েছিল।',
-    ),
-    VerbExample(
-      'He will send the parcel tomorrow.',
-      'সে আগামীকাল পার্সেলটি পাঠাবে।',
-    ),
+    VerbExample('I send a message.', 'আমি একটি বার্তা পাঠাই।'),
+    VerbExample('I sent a message.', 'আমি একটি বার্তা পাঠিয়েছিলাম।'),
+    VerbExample('I have sent a message.', 'আমি একটি বার্তা পাঠিয়েছি।'),
+    VerbExample('I am sending a message.', 'আমি একটি বার্তা পাঠাচ্ছি।'),
+    VerbExample('I will send a message.', 'আমি একটি বার্তা পাঠাব।'),
   ],
   'start': [
-    VerbExample(
-      'I start work at nine daily.',
-      'আমি প্রতিদিন নয়টায় কাজ শুরু করি।',
-    ),
-    VerbExample(
-      'The class started late yesterday.',
-      'গতকাল ক্লাসটি দেরিতে শুরু হয়েছিল।',
-    ),
-    VerbExample(
-      'We will start a new project tomorrow.',
-      'আমরা আগামীকাল একটি নতুন প্রকল্প শুরু করব।',
-    ),
+    VerbExample('I start my work.', 'আমি আমার কাজ আরম্ভ করি।'),
+    VerbExample('I started my work.', 'আমি আমার কাজ আরম্ভ করেছিলাম।'),
+    VerbExample('I have started my work.', 'আমি আমার কাজ আরম্ভ করেছি।'),
+    VerbExample('I am starting my work.', 'আমি আমার কাজ আরম্ভ করছি।'),
+    VerbExample('I will start my work.', 'আমি আমার কাজ আরম্ভ করব।'),
   ],
   'take': [
-    VerbExample('I take the bus to school.', 'আমি বাসে করে স্কুলে যাই।'),
-    VerbExample('He took a photo yesterday.', 'সে গতকাল একটি ছবি তুলেছিল।'),
-    VerbExample('She will take rest tomorrow.', 'সে আগামীকাল বিশ্রাম নেবে।'),
+    VerbExample('I take a pen.', 'আমি একটি কলম নিই।'),
+    VerbExample('I took a pen.', 'আমি একটি কলম নিয়েছিলাম।'),
+    VerbExample('I have taken a pen.', 'আমি একটি কলম নিয়েছি।'),
+    VerbExample('I am taking a pen.', 'আমি একটি কলম নিচ্ছি।'),
+    VerbExample('I will take a pen.', 'আমি একটি কলম নেব।'),
   ],
   'think': [
-    VerbExample('I think English is easy.', 'আমার মনে হয় ইংরেজি সহজ।'),
-    VerbExample(
-      'He thought about the problem yesterday.',
-      'সে গতকাল সমস্যাটি নিয়ে ভেবেছিল।',
-    ),
-    VerbExample(
-      'We will think about it tomorrow.',
-      'আমরা আগামীকাল এ নিয়ে ভাবব।',
-    ),
+    VerbExample('I think about you.', 'আমি তোমার কথা ভাবি।'),
+    VerbExample('I thought about you.', 'আমি তোমার কথা ভেবেছিলাম।'),
+    VerbExample('I have thought about you.', 'আমি তোমার কথা ভেবেছি।'),
+    VerbExample('I am thinking about you.', 'আমি তোমার কথা ভাবছি।'),
+    VerbExample('I will think about you.', 'আমি তোমার কথা ভাবব।'),
   ],
   'use': [
-    VerbExample('I use this pen daily.', 'আমি প্রতিদিন এই কলমটি ব্যবহার করি।'),
-    VerbExample(
-      'She used my phone yesterday.',
-      'সে গতকাল আমার ফোনটি ব্যবহার করেছিল।',
-    ),
-    VerbExample(
-      'They are using computers now.',
-      'তারা এখন কম্পিউটার ব্যবহার করছে।',
-    ),
+    VerbExample('I use a computer.', 'আমি কম্পিউটার ব্যবহার করি।'),
+    VerbExample('I used a computer.', 'আমি কম্পিউটার ব্যবহার করেছিলাম।'),
+    VerbExample('I have used a computer.', 'আমি কম্পিউটার ব্যবহার করেছি।'),
+    VerbExample('I am using a computer.', 'আমি কম্পিউটার ব্যবহার করছি।'),
+    VerbExample('I will use a computer.', 'আমি কম্পিউটার ব্যবহার করব।'),
   ],
   'enjoy': [
-    VerbExample('I enjoy reading stories.', 'আমি গল্প পড়তে উপভোগ করি।'),
-    VerbExample(
-      'We enjoyed the picnic yesterday.',
-      'আমরা গতকাল পিকনিকটি উপভোগ করেছিলাম।',
-    ),
-    VerbExample('She will enjoy the holiday.', 'সে ছুটিটি উপভোগ করবে।'),
+    VerbExample('I enjoy the game.', 'আমি খেলাটি উপভোগ করি।'),
+    VerbExample('I enjoyed the game.', 'আমি খেলাটি উপভোগ করেছিলাম।'),
+    VerbExample('I have enjoyed the game.', 'আমি খেলাটি উপভোগ করেছি।'),
+    VerbExample('I am enjoying the game.', 'আমি খেলাটি উপভোগ করছি।'),
+    VerbExample('I will enjoy the game.', 'আমি খেলাটি উপভোগ করব।'),
   ],
   'avoid': [
-    VerbExample(
-      'I avoid mistakes during exams.',
-      'পরীক্ষার সময় আমি ভুল এড়িয়ে চলি।',
-    ),
-    VerbExample(
-      'He avoided the busy road yesterday.',
-      'সে গতকাল ব্যস্ত রাস্তাটি এড়িয়ে গিয়েছিল।',
-    ),
-    VerbExample('We will avoid junk food.', 'আমরা জাঙ্ক ফুড এড়িয়ে চলব।'),
+    VerbExample('I avoid mistakes.', 'আমি ভুল এড়িয়ে চলি।'),
+    VerbExample('I avoided mistakes.', 'আমি ভুল এড়িয়ে চলেছিলাম।'),
+    VerbExample('I have avoided mistakes.', 'আমি ভুল এড়িয়ে চলেছি।'),
+    VerbExample('I am avoiding mistakes.', 'আমি ভুল এড়িয়ে চলছি।'),
+    VerbExample('I will avoid mistakes.', 'আমি ভুল এড়িয়ে চলব।'),
   ],
   'compare': [
-    VerbExample(
-      'I compare prices before buying.',
-      'কেনার আগে আমি দাম তুলনা করি।',
-    ),
-    VerbExample(
-      'She compared two phones yesterday.',
-      'সে গতকাল দুটি ফোন তুলনা করেছিল।',
-    ),
-    VerbExample(
-      'They will compare results tomorrow.',
-      'তারা আগামীকাল ফলাফল তুলনা করবে।',
-    ),
+    VerbExample('I compare the prices.', 'আমি দামগুলো তুলনা করি।'),
+    VerbExample('I compared the prices.', 'আমি দামগুলো তুলনা করেছিলাম।'),
+    VerbExample('I have compared the prices.', 'আমি দামগুলো তুলনা করেছি।'),
+    VerbExample('I am comparing the prices.', 'আমি দামগুলো তুলনা করছি।'),
+    VerbExample('I will compare the prices.', 'আমি দামগুলো তুলনা করব।'),
   ],
   'deliver': [
-    VerbExample(
-      'The postman delivers letters daily.',
-      'ডাকপিয়ন প্রতিদিন চিঠি পৌঁছে দেন।',
-    ),
-    VerbExample(
-      'He delivered the parcel yesterday.',
-      'সে গতকাল পার্সেলটি পৌঁছে দিয়েছিল।',
-    ),
-    VerbExample(
-      'We will deliver your order tomorrow.',
-      'আমরা আগামীকাল তোমার অর্ডার পৌঁছে দেব।',
-    ),
+    VerbExample('I deliver the parcel.', 'আমি পার্সেলটি পৌঁছে দিই।'),
+    VerbExample('I delivered the parcel.', 'আমি পার্সেলটি পৌঁছে দিয়েছিলাম।'),
+    VerbExample('I have delivered the parcel.', 'আমি পার্সেলটি পৌঁছে দিয়েছি।'),
+    VerbExample('I am delivering the parcel.', 'আমি পার্সেলটি পৌঁছে দিচ্ছি।'),
+    VerbExample('I will deliver the parcel.', 'আমি পার্সেলটি পৌঁছে দেব।'),
   ],
   'invite': [
+    VerbExample('I invite my friend.', 'আমি আমার বন্ধুকে আমন্ত্রণ জানাই।'),
     VerbExample(
-      'I invite friends for dinner.',
-      'আমি বন্ধুদের রাতের খাবারের জন্য আমন্ত্রণ জানাই।',
+      'I invited my friend.',
+      'আমি আমার বন্ধুকে আমন্ত্রণ জানিয়েছিলাম।',
     ),
     VerbExample(
-      'She invited us to her wedding.',
-      'সে আমাদের তার বিয়েতে আমন্ত্রণ জানিয়েছিল।',
+      'I have invited my friend.',
+      'আমি আমার বন্ধুকে আমন্ত্রণ জানিয়েছি।',
     ),
     VerbExample(
-      'They will invite everyone tomorrow.',
-      'তারা আগামীকাল সবাইকে আমন্ত্রণ জানাবে।',
+      'I am inviting my friend.',
+      'আমি আমার বন্ধুকে আমন্ত্রণ জানাচ্ছি।',
     ),
+    VerbExample('I will invite my friend.', 'আমি আমার বন্ধুকে আমন্ত্রণ জানাব।'),
   ],
 };

@@ -41,7 +41,7 @@ class _StudyScreenState extends State<StudyScreen> {
 
   bool _isVerbCard(WordCard w) =>
       verbFormsByWord.containsKey(w.word) &&
-      (verbExamplesByWord[w.word]?.length ?? 0) == 3;
+      (verbExamplesByWord[w.word]?.length ?? 0) == 5;
 
   @override
   void initState() {
@@ -103,6 +103,17 @@ class _StudyScreenState extends State<StudyScreen> {
             tooltip: 'shuffle'.tr,
             onPressed: () => _restart(shuffle: true),
           ),
+          // Verb forms icon at the end of the AppBar: tap shows the
+          // present / past / past participle / ing forms and the
+          // 5 sentences for every verb.
+          if (verbFormsByWord.containsKey(card.word))
+            IconButton(
+              key: const ValueKey('verb-forms-appbar-icon'),
+              icon: const Icon(Icons.table_chart_outlined),
+              tooltip: 'verb_forms'.tr,
+              onPressed: () =>
+                  Get.to(() => VerbFormsScreen(currentWord: card.word)),
+            ),
         ],
       ),
       body: _done ? _buildDone(context) : _buildCard(context),
@@ -277,15 +288,6 @@ class _StudyScreenState extends State<StudyScreen> {
                     ),
                   ),
           ),
-          if (verbFormsByWord.containsKey(card.word)) ...[
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () =>
-                  Get.to(() => VerbFormsScreen(currentWord: card.word)),
-              icon: const Icon(Icons.table_chart_outlined),
-              label: Text('verb_forms'.tr),
-            ),
-          ],
           const SizedBox(height: 16),
           Row(
             children: [

@@ -8,7 +8,6 @@ import '../data/words.dart';
 import '../widgets/common.dart';
 import 'deck_screen.dart';
 import 'study_screen.dart';
-import 'verb_forms_screen.dart';
 
 class CardsScreen extends StatefulWidget {
   const CardsScreen({super.key});
@@ -88,14 +87,6 @@ class _CardsScreenState extends State<CardsScreen> {
                       ),
                       icon: const Icon(Icons.shuffle),
                       label: Text('shuffle'.tr),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => Get.to(() => const VerbFormsScreen()),
-                      icon: const Icon(Icons.table_chart_outlined),
-                      label: Text('verb_forms'.tr),
                     ),
                   ),
                 ],

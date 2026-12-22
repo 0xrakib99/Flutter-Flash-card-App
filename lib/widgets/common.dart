@@ -80,8 +80,9 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
 
 /// Everything about one verb on a single card: the verb, its Bangla
 /// meaning, the Present (V1) / Past (V2) / Past Participle (V3) /
-/// V+ing forms table, and 3 example sentences (present, past,
-/// future/continuous) each with its Bangla translation.
+/// V+ing forms table, and 5 example sentences using all forms
+/// (present, past, have + past participle, continuous, future)
+/// each with its Bangla translation.
 /// The parent provides scrolling.
 class VerbCardDetails extends StatelessWidget {
   final WordCard card;
@@ -177,7 +178,7 @@ class VerbCardDetails extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'examples_3'.tr,
+          'examples_5'.tr,
           style: Theme.of(
             context,
           ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),

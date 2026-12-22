@@ -8,6 +8,7 @@ import 'package:flash_cards/data/words.dart';
 import 'package:flash_cards/main.dart';
 import 'package:flash_cards/models.dart';
 import 'package:flash_cards/screens/study_screen.dart';
+import 'package:flash_cards/screens/verb_forms_screen.dart';
 import 'package:flash_cards/translations.dart';
 import 'package:flash_cards/services/quiz.dart';
 import 'package:flash_cards/services/store.dart';
@@ -336,14 +337,14 @@ void main() {
   });
 
   group('verb card content', () {
-    test('every verb has exactly 3 sentences with Bangla + forms', () {
+    test('every verb has exactly 5 sentences using all forms', () {
       final verbs = builtInWords.where((w) => w.categoryId == 'verb').toList();
       expect(verbs.length, 106);
       expect(verbExamplesByWord.length, 106);
       for (final v in verbs) {
         final examples = verbExamplesByWord[v.word];
         expect(examples, isNotNull, reason: v.word);
-        expect(examples!.length, 3, reason: v.word);
+        expect(examples!.length, 5, reason: v.word);
         for (final e in examples) {
           expect(e.english.trim(), endsWith('.'), reason: v.word);
           expect(
@@ -354,9 +355,10 @@ void main() {
           expect(e.bangla.trim(), endsWith('।'), reason: v.word);
           expect(e.bangla.length, greaterThan(5), reason: v.word);
         }
+        // Distinct sentences, except read (V1 and V2 share spelling).
         expect(
           examples.map((e) => e.english).toSet().length,
-          3,
+          verbFormsByWord[v.word]!.v1 == verbFormsByWord[v.word]!.v2 ? 4 : 5,
           reason: v.word,
         );
         final f = verbFormsByWord[v.word]!;
@@ -365,23 +367,44 @@ void main() {
           isTrue,
           reason: v.word,
         );
+        // All forms used: present V1, past V2, have/has + V3,
+        // am/is + V+ing, will + V1.
+        final en = examples.map((e) => e.english).toList();
+        if (v.word == 'happen') {
+          expect(en[0], contains('happens'), reason: en[0]);
+        } else {
+          expect(en[0].split(' '), contains(f.v1), reason: en[0]);
+        }
+        expect(en[1].split(' '), contains(f.v2), reason: en[1]);
+        if (v.word == 'happen') {
+          expect(en[2], contains('has happened'), reason: en[2]);
+          expect(en[3], contains('is happening'));
+        } else {
+          expect(en[2], contains('have ${f.v3}'), reason: en[2]);
+          expect(en[3], contains('am ${f.vIng}'), reason: en[3]);
+        }
+        expect(en[4], contains('will ${f.v1}'), reason: en[4]);
       }
     });
 
-    test('eat card has meaning, forms and its 3 sentences', () {
+    test('eat card has meaning, forms and its 5 sentences', () {
       final eat = builtInWords.firstWhere((w) => w.word == 'eat');
       expect(eat.meaning, 'খাওয়া');
       final f = verbFormsByWord['eat']!;
       expect([f.v1, f.v2, f.v3, f.vIng], ['eat', 'ate', 'eaten', 'eating']);
       expect(verbExamplesByWord['eat']!.map((e) => e.english).toList(), [
-        'We eat together every night.',
-        'I ate an apple this morning.',
-        'She is eating lunch now.',
+        'I eat rice.',
+        'I ate rice.',
+        'I have eaten rice.',
+        'I am eating rice.',
+        'I will eat rice.',
       ]);
       expect(verbExamplesByWord['eat']!.map((e) => e.bangla).toList(), [
-        'আমরা প্রতি রাতে একসঙ্গে খাই।',
-        'আজ সকালে আমি একটি আপেল খেয়েছি।',
-        'সে এখন দুপুরের খাবার খাচ্ছে।',
+        'আমি ভাত খাই।',
+        'আমি ভাত খেয়েছিলাম।',
+        'আমি ভাত খেয়েছি।',
+        'আমি ভাত খাচ্ছি।',
+        'আমি ভাত খাব।',
       ]);
     });
   });
@@ -419,12 +442,16 @@ void main() {
       'ate',
       'eaten',
       'eating',
-      'We eat together every night.',
-      'আমরা প্রতি রাতে একসঙ্গে খাই।',
-      'I ate an apple this morning.',
-      'আজ সকালে আমি একটি আপেল খেয়েছি।',
-      'She is eating lunch now.',
-      'সে এখন দুপুরের খাবার খাচ্ছে।',
+      'I eat rice.',
+      'আমি ভাত খাই।',
+      'I ate rice.',
+      'আমি ভাত খেয়েছিলাম।',
+      'I have eaten rice.',
+      'আমি ভাত খেয়েছি।',
+      'I am eating rice.',
+      'আমি ভাত খাচ্ছি।',
+      'I will eat rice.',
+      'আমি ভাত খাব।',
     ]) {
       expect(find.text(text), findsWidgets, reason: text);
     }
@@ -436,6 +463,59 @@ void main() {
       const Offset(0, -400),
     );
     await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.takeException(), isNull);
+    await tester.runAsync(() async {
+      await Hive.close();
+      await tmp.delete(recursive: true);
+    });
+    Get.reset();
+  });
+
+  testWidgets('AppBar verb icon at end opens forms + 5 sentences', (
+    tester,
+  ) async {
+    late Directory tmp;
+    await tester.runAsync(() async {
+      tmp = await Directory.systemTemp.createTemp('flashcards_verb_icon');
+      Hive.init(tmp.path);
+      final store = await Store.open();
+      Get.put(AppController(store));
+    });
+    final eat = builtInWords.firstWhere((w) => w.word == 'eat');
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: AppTranslations(),
+        locale: const Locale('bn'),
+        home: StudyScreen(title: 'ক্রিয়া (Verb)', cards: [eat]),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    final icon = find.byKey(const ValueKey('verb-forms-appbar-icon'));
+    expect(icon, findsOneWidget);
+    // Icon sits at the end (right side) of the AppBar.
+    expect(
+      tester.getCenter(icon).dx,
+      greaterThan(tester.getSize(find.byType(Scaffold).first).width / 2),
+    );
+    await tester.tap(icon);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(VerbFormsScreen), findsOneWidget);
+    // Current verb is expanded; search brings it on screen with
+    // its forms and all 5 sentences.
+    await tester.enterText(find.byType(SearchBar), 'eat');
+    await tester.pump(const Duration(milliseconds: 500));
+    for (final text in [
+      '1. I eat rice.',
+      'আমি ভাত খাই।',
+      '2. I ate rice.',
+      '3. I have eaten rice.',
+      '4. I am eating rice.',
+      '5. I will eat rice.',
+      'আমি ভাত খাব।',
+    ]) {
+      expect(find.text(text), findsWidgets, reason: text);
+    }
     expect(tester.takeException(), isNull);
     await tester.runAsync(() async {
       await Hive.close();

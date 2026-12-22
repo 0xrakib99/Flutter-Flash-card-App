@@ -50,48 +50,8 @@ class SettingsScreen extends StatelessWidget {
                 onSelectionChanged: (s) => c.setLanguage(s.first),
               ),
             ),
-            ListTile(
-              leading: const Icon(Icons.brightness_6_outlined),
-              title: Text('theme'.tr),
-              trailing: DropdownButton<String>(
-                value: c.themeModeName.value,
-                items: [
-                  DropdownMenuItem(
-                    value: 'system',
-                    child: Text('theme_system'.tr),
-                  ),
-                  DropdownMenuItem(
-                    value: 'light',
-                    child: Text('theme_light'.tr),
-                  ),
-                  DropdownMenuItem(value: 'dark', child: Text('theme_dark'.tr)),
-                ],
-                onChanged: (v) {
-                  if (v != null) c.setThemeMode(v);
-                },
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.animation_outlined),
-              title: Text('animated_theme'.tr),
-              subtitle: Text(animatedThemeLabels[c.animatedTheme.value] ?? ''),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final id in animatedThemeIds)
-                    ChoiceChip(
-                      key: ValueKey('animated-theme-$id'),
-                      label: Text(animatedThemeLabels[id] ?? id),
-                      selected: c.animatedTheme.value == id,
-                      onSelected: (_) => c.setAnimatedTheme(id),
-                    ),
-                ],
-              ),
-            ),
+            const SizedBox(height: 8),
+            _ThemePicker(controller: c),
             const SizedBox(height: 8),
             ListTile(
               leading: const Icon(Icons.flag_outlined),
@@ -179,7 +139,7 @@ class SettingsScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.info_outline),
               title: Text('about'.tr),
-              subtitle: Text('${'about_text'.tr}\n${'version'.tr}: 1.0.0+4'),
+              subtitle: Text('${'about_text'.tr}\n${'version'.tr}: 1.0.0+10'),
             ),
           ],
         ),
@@ -269,5 +229,183 @@ class SettingsScreen extends StatelessWidget {
         snackPosition: SnackPosition.BOTTOM,
       );
     }
+  }
+}
+
+/// Appearance section: clear Light / Dark / System choice on top,
+/// then the 15 animated themes (plus None) as an icon grid with a
+/// live preview, English + Bangla name and a selected check.
+class _ThemePicker extends StatelessWidget {
+  final AppController controller;
+  const _ThemePicker({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    // Obx here (not only in the parent) so theme selection rebuilds
+    // the grid check immediately when a card is tapped.
+    return Obx(
+      () => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.brightness_6_outlined),
+            title: Text('theme'.tr),
+            subtitle: Text(
+              animatedThemeLabels[c.animatedTheme.value] ?? '',
+              key: const ValueKey('selected-animated-theme'),
+            ),
+          ),
+          SegmentedButton<String>(
+            key: const ValueKey('theme-mode-picker'),
+            segments: [
+              ButtonSegment(
+                value: 'system',
+                icon: const Icon(Icons.phone_android_outlined),
+                label: Text('theme_system'.tr),
+              ),
+              ButtonSegment(
+                value: 'light',
+                icon: const Icon(Icons.light_mode_outlined),
+                label: Text('theme_light'.tr),
+              ),
+              ButtonSegment(
+                value: 'dark',
+                icon: const Icon(Icons.dark_mode_outlined),
+                label: Text('theme_dark'.tr),
+              ),
+            ],
+            selected: {c.themeModeName.value},
+            onSelectionChanged: (s) => c.setThemeMode(s.first),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Icon(Icons.animation_outlined, color: scheme.primary),
+              const SizedBox(width: 8),
+              Text(
+                'animated_theme'.tr,
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 600 ? 5 : 3;
+              return GridView.builder(
+                key: const ValueKey('animated-theme-grid'),
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: animatedThemeIds.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                  childAspectRatio: 0.82,
+                ),
+                itemBuilder: (context, i) {
+                  final id = animatedThemeIds[i];
+                  final selected = c.animatedTheme.value == id;
+                  final accent = animatedThemeAccents[id] ?? scheme.primary;
+                  final names = animatedThemeNames[id] ?? (id, '');
+                  return Material(
+                    key: ValueKey('animated-theme-$id'),
+                    color: scheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(16),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => c.setAnimatedTheme(id),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: selected
+                                ? scheme.primary
+                                : scheme.outlineVariant,
+                            width: selected ? 2.4 : 1,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  AnimatedThemePreview(themeId: id),
+                                  if (selected)
+                                    Positioned(
+                                      top: 6,
+                                      right: 6,
+                                      child: Container(
+                                        key: ValueKey(
+                                          'animated-theme-check-$id',
+                                        ),
+                                        padding: const EdgeInsets.all(3),
+                                        decoration: BoxDecoration(
+                                          color: scheme.primary,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Icon(
+                                          Icons.check,
+                                          size: 15,
+                                          color: scheme.onPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(6, 7, 6, 8),
+                              child: Column(
+                                children: [
+                                  Icon(
+                                    animatedThemeIcons[id],
+                                    size: 20,
+                                    color: accent,
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    names.$1,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: textTheme.labelLarge?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      color: scheme.onSurface,
+                                    ),
+                                  ),
+                                  Text(
+                                    names.$2,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: textTheme.labelMedium?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+        ],
+      ),
+    );
   }
 }

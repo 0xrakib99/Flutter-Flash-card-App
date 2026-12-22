@@ -42,6 +42,130 @@ const animatedThemeLabels = <String, String>{
   'aurora': 'Aurora (মেরুজ্যোতি)',
 };
 
+/// Icon shown on each theme picker card.
+const animatedThemeIcons = <String, IconData>{
+  'none': Icons.block_outlined,
+  'letters': Icons.abc,
+  'birds': Icons.flutter_dash,
+  'flowers': Icons.local_florist_outlined,
+  'stars': Icons.star_outline,
+  'rain': Icons.water_drop_outlined,
+  'snow': Icons.ac_unit,
+  'bubbles': Icons.bubble_chart_outlined,
+  'leaves': Icons.eco_outlined,
+  'hearts': Icons.favorite_border,
+  'waves': Icons.waves,
+  'clouds': Icons.cloud_outlined,
+  'butterflies': Icons.pest_control_outlined,
+  'sparkles': Icons.auto_awesome_outlined,
+  'geometric': Icons.category_outlined,
+  'aurora': Icons.nights_stay_outlined,
+};
+
+/// English and Bangla names shown separately on picker cards so both
+/// stay clear and readable.
+const animatedThemeNames = <String, (String, String)>{
+  'none': ('None', 'নেই'),
+  'letters': ('Letters', 'অক্ষর'),
+  'birds': ('Birds', 'পাখি'),
+  'flowers': ('Flowers', 'ফুল'),
+  'stars': ('Stars', 'তারা'),
+  'rain': ('Rain', 'বৃষ্টি'),
+  'snow': ('Snow', 'তুষার'),
+  'bubbles': ('Bubbles', 'বুদবুদ'),
+  'leaves': ('Leaves', 'পাতা'),
+  'hearts': ('Hearts', 'হৃদয়'),
+  'waves': ('Waves', 'ঢেউ'),
+  'clouds': ('Clouds', 'মেঘ'),
+  'butterflies': ('Butterflies', 'প্রজাপতি'),
+  'sparkles': ('Sparkles', 'ঝিলমিল'),
+  'geometric': ('Geometric', 'জ্যামিতিক'),
+  'aurora': ('Aurora', 'মেরুজ্যোতি'),
+};
+
+/// Accent colour for each theme's picker preview and icon.
+const animatedThemeAccents = <String, Color>{
+  'none': Color(0xFF78909C),
+  'letters': Color(0xFF00897B),
+  'birds': Color(0xFF039BE5),
+  'flowers': Color(0xFFEC407A),
+  'stars': Color(0xFFFFA000),
+  'rain': Color(0xFF1E88E5),
+  'snow': Color(0xFF5E92B8),
+  'bubbles': Color(0xFF00ACC1),
+  'leaves': Color(0xFF43A047),
+  'hearts': Color(0xFFE91E63),
+  'waves': Color(0xFF00838F),
+  'clouds': Color(0xFF5C7C9C),
+  'butterflies': Color(0xFF8E24AA),
+  'sparkles': Color(0xFFF9A825),
+  'geometric': Color(0xFF5E35B1),
+  'aurora': Color(0xFF00897B),
+};
+
+/// Small live preview of one animated theme for the picker grid.
+/// Runs its own gentle animation; purely decorative.
+class AnimatedThemePreview extends StatefulWidget {
+  final String themeId;
+  const AnimatedThemePreview({super.key, required this.themeId});
+
+  @override
+  State<AnimatedThemePreview> createState() => _AnimatedThemePreviewState();
+}
+
+class _AnimatedThemePreviewState extends State<AnimatedThemePreview>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _anim;
+
+  @override
+  void initState() {
+    super.initState();
+    _anim = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 10),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final accent = animatedThemeAccents[widget.themeId] ?? scheme.primary;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            accent.withValues(alpha: 0.20),
+            scheme.surfaceContainerHighest.withValues(alpha: 0.65),
+          ],
+        ),
+      ),
+      child: widget.themeId == 'none'
+          ? Center(
+              child: Icon(
+                Icons.block_outlined,
+                color: scheme.onSurfaceVariant,
+                size: 28,
+              ),
+            )
+          : AnimatedBuilder(
+              animation: _anim,
+              builder: (context, _) => CustomPaint(
+                painter: _ThemePainter(widget.themeId, _anim.value, scheme),
+                size: Size.infinite,
+              ),
+            ),
+    );
+  }
+}
+
 /// Animated background behind the whole app. Low-alpha painter so
 /// text stays readable in light and dark mode.
 class AnimatedThemeBackground extends StatefulWidget {
@@ -109,6 +233,16 @@ class _AnimatedThemeBackgroundState extends State<AnimatedThemeBackground>
               ),
             ),
           ),
+        // Readability scrim: a translucent surface layer over the
+        // animation so text on every screen stays clear and high
+        // contrast, while the theme still shows through gently.
+        if (widget.themeId != 'none')
+          Positioned.fill(
+            child: ColoredBox(
+              key: const ValueKey('animated-theme-scrim'),
+              color: scheme.surface.withValues(alpha: dark ? 0.42 : 0.50),
+            ),
+          ),
         widget.child,
       ],
     );
@@ -136,11 +270,11 @@ class _ThemePainter extends CustomPainter {
       _bands(canvas, size, colors);
       return;
     }
-    for (var i = 0; i < 28; i++) {
+    for (var i = 0; i < 22; i++) {
       final seedX = rnd.nextDouble();
       final seedY = rnd.nextDouble();
       final scale = 0.6 + rnd.nextDouble() * 0.9;
-      final color = colors[i % colors.length].withValues(alpha: 0.20);
+      final color = colors[i % colors.length].withValues(alpha: 0.16);
       final paint = Paint()..color = color;
       final falling = id == 'rain' || id == 'snow' || id == 'leaves';
       final rising = id == 'bubbles' || id == 'hearts';

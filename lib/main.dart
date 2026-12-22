@@ -36,19 +36,8 @@ class FlashCardsApp extends StatelessWidget {
       translations: AppTranslations(),
       locale: Locale(controller.language.value),
       fallbackLocale: const Locale('bn'),
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: Colors.transparent,
-        colorScheme: ColorScheme.fromSeed(seedColor: seed),
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: Colors.transparent,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: seed,
-          brightness: Brightness.dark,
-        ),
-      ),
+      theme: _theme(seed, Brightness.light),
+      darkTheme: _theme(seed, Brightness.dark),
       themeMode: controller.themeMode,
       builder: (context, child) => Obx(
         () => AnimatedThemeBackground(
@@ -59,6 +48,35 @@ class FlashCardsApp extends StatelessWidget {
       home: const ShellScreen(),
     );
   }
+}
+
+/// Theme with solid, readable surfaces (cards, app bar, bottom nav)
+/// over the animated background, so text contrast never depends on
+/// the animation behind it.
+ThemeData _theme(Color seed, Brightness brightness) {
+  final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
+  return ThemeData(
+    useMaterial3: true,
+    scaffoldBackgroundColor: Colors.transparent,
+    colorScheme: scheme,
+    cardTheme: CardThemeData(
+      color: scheme.surfaceContainerLow.withValues(alpha: 0.94),
+      elevation: 1,
+    ),
+    appBarTheme: AppBarTheme(
+      backgroundColor: scheme.surface.withValues(alpha: 0.92),
+      foregroundColor: scheme.onSurface,
+      surfaceTintColor: Colors.transparent,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: scheme.surface.withValues(alpha: 0.94),
+      surfaceTintColor: Colors.transparent,
+    ),
+    listTileTheme: ListTileThemeData(
+      textColor: scheme.onSurface,
+      iconColor: scheme.onSurfaceVariant,
+    ),
+  );
 }
 
 class ShellScreen extends StatelessWidget {

@@ -436,9 +436,9 @@ void main() {
     for (final text in [
       'eat',
       'খাওয়া',
-      'Present (V1)',
-      'Past (V2)',
-      'Past Participle (V3)',
+      'Present',
+      'Past',
+      'Past Participle',
       'V+ing',
       'ate',
       'eaten',
@@ -455,6 +455,18 @@ void main() {
       'আমি ভাত খাব।',
     ]) {
       expect(find.text(text), findsWidgets, reason: text);
+    }
+    // No duplicate form text: badge + plain label only, plain header.
+    expect(find.text('Verb Forms'), findsOneWidget);
+    expect(find.text('V1'), findsOneWidget);
+    expect(find.text('Ing Form'), findsOneWidget);
+    for (final dup in [
+      'Verb Forms (V1 V2 V3 V+ing)',
+      'Present (V1)',
+      'Past (V2)',
+      'Past Participle (V3)',
+    ]) {
+      expect(find.text(dup), findsNothing, reason: dup);
     }
     expect(find.byKey(const ValueKey('appbar-logo')), findsNothing);
     final appBarTitle = find.byKey(const ValueKey('appbar-title'));

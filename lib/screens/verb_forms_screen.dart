@@ -8,7 +8,7 @@ import '../data/words.dart';
 import '../widgets/common.dart';
 import 'study_screen.dart';
 
-/// Present (V1) / Past (V2) / Past Participle (V3) / V+ing for every
+/// Present / Past / Past Participle / V+ing for every
 /// built-in verb, searchable, with the current verb highlighted.
 /// Tapping a verb expands its 5 example sentences (all forms, same
 /// object) with Bangla translations; the play button opens its card.

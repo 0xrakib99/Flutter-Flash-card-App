@@ -62,7 +62,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 /// Everything about one verb on a single card: the verb, its Bangla
-/// meaning, a polished Present (V1) / Past (V2) / Past Participle
+/// meaning, a polished Present / Past / Past Participle
 /// (V3) / V+ing forms panel, and 5 example sentences using all forms
 /// (present, past, have + past participle, continuous, future)
 /// each with its Bangla translation.
@@ -218,7 +218,7 @@ class VerbCardDetails extends StatelessWidget {
                               const SizedBox(height: 8),
                               // Fixed label height keeps every value on
                               // one straight baseline, even when
-                              // "Past Participle (V3)" wraps to 2 lines.
+                              // "Past Participle" wraps to 2 lines.
                               SizedBox(
                                 height: 30,
                                 child: Text(

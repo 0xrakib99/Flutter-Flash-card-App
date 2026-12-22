@@ -4,17 +4,21 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/app_controller.dart';
+import '../data/verb_forms.dart';
 import '../models.dart';
+import 'verb_forms_screen.dart';
 
 class StudyScreen extends StatefulWidget {
   final String title;
   final List<WordCard> cards;
   final int startIndex;
+  final bool shuffleOnOpen;
   const StudyScreen({
     super.key,
     required this.title,
     required this.cards,
     this.startIndex = 0,
+    this.shuffleOnOpen = false,
   });
 
   @override
@@ -36,6 +40,7 @@ class _StudyScreenState extends State<StudyScreen> {
   void initState() {
     super.initState();
     _cards = [...widget.cards];
+    if (widget.shuffleOnOpen) _cards.shuffle(Random());
     _index = widget.startIndex.clamp(0, _cards.isEmpty ? 0 : _cards.length - 1);
   }
 
@@ -249,6 +254,15 @@ class _StudyScreenState extends State<StudyScreen> {
               ),
             ),
           ),
+          if (verbFormsByWord.containsKey(card.word)) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () =>
+                  Get.to(() => VerbFormsScreen(currentWord: card.word)),
+              icon: const Icon(Icons.table_chart_outlined),
+              label: Text('verb_forms'.tr),
+            ),
+          ],
           const SizedBox(height: 16),
           Row(
             children: [

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -6,6 +8,7 @@ import '../data/words.dart';
 import '../widgets/common.dart';
 import 'deck_screen.dart';
 import 'study_screen.dart';
+import 'verb_forms_screen.dart';
 
 class CardsScreen extends StatefulWidget {
   const CardsScreen({super.key});
@@ -17,15 +20,21 @@ class CardsScreen extends StatefulWidget {
 class _CardsScreenState extends State<CardsScreen> {
   String _query = '';
   String? _categoryId; // null = all
+  int _verbShuffleSeed = DateTime.now().millisecondsSinceEpoch;
 
   @override
   Widget build(BuildContext context) {
     final c = Get.find<AppController>();
     return Obx(() {
       final searching = _query.trim().isNotEmpty;
-      final results = searching
+      var results = searching
           ? c.search(_query)
           : (_categoryId == null ? c.all : c.cardsInCategory(_categoryId!));
+      // Verb category is এলোমেলো (shuffled) every time it is opened;
+      // the shuffle button below reshuffles it.
+      if (!searching && _categoryId == 'verb') {
+        results = [...results]..shuffle(Random(_verbShuffleSeed));
+      }
       return Column(
         children: [
           Padding(
@@ -53,13 +62,45 @@ class _CardsScreenState extends State<CardsScreen> {
                     avatar: Icon(categoryIcon(cat.icon), size: 18),
                     label: Text(categoryName(cat)),
                     selected: _categoryId == cat.id && !searching,
-                    onSelected: (_) => setState(() => _categoryId = cat.id),
+                    onSelected: (_) => setState(() {
+                      _categoryId = cat.id;
+                      if (cat.id == 'verb') {
+                        _verbShuffleSeed =
+                            DateTime.now().millisecondsSinceEpoch;
+                      }
+                    }),
                   ),
                   const SizedBox(width: 8),
                 ],
               ],
             ),
           ),
+          if (!searching && _categoryId == 'verb')
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => setState(
+                        () => _verbShuffleSeed =
+                            DateTime.now().millisecondsSinceEpoch + 1,
+                      ),
+                      icon: const Icon(Icons.shuffle),
+                      label: Text('shuffle'.tr),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => Get.to(() => const VerbFormsScreen()),
+                      icon: const Icon(Icons.table_chart_outlined),
+                      label: Text('verb_forms'.tr),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           if (!searching && _categoryId != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),

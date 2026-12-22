@@ -140,6 +140,7 @@ class HomeScreen extends StatelessWidget {
                     () => StudyScreen(
                       title: categoryName(cat),
                       cards: c.cardsInCategory(cat.id),
+                      shuffleOnOpen: cat.id == 'verb',
                     ),
                   ),
                   child: Padding(

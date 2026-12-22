@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flash_cards/controllers/app_controller.dart';
+import 'package:flash_cards/data/verb_forms.dart';
 import 'package:flash_cards/data/words.dart';
 import 'package:flash_cards/main.dart';
 import 'package:flash_cards/models.dart';
@@ -250,6 +251,54 @@ void main() {
       await tmp.delete(recursive: true);
     });
     Get.reset();
+  });
+
+  group('verb forms', () {
+    test('every built-in verb has complete V1 V2 V3 V+ing forms', () {
+      final verbs = builtInWords.where((w) => w.categoryId == 'verb').toList();
+      expect(verbs.length, 106);
+      expect(verbFormsList.length, verbs.length);
+      for (final v in verbs) {
+        final f = verbFormsByWord[v.word];
+        expect(f, isNotNull, reason: v.word);
+        expect(f!.v1, v.word);
+        expect(f.v2, isNotEmpty, reason: v.word);
+        expect(f.v3, isNotEmpty, reason: v.word);
+        expect(f.vIng, endsWith('ing'), reason: v.word);
+        expect(f.meaning, v.meaning);
+      }
+    });
+
+    test('irregular verb forms are correct', () {
+      void check(String v1, String v2, String v3, String ving) {
+        final f = verbFormsByWord[v1]!;
+        expect([f.v2, f.v3, f.vIng], [v2, v3, ving], reason: v1);
+      }
+
+      check('run', 'ran', 'run', 'running');
+      check('write', 'wrote', 'written', 'writing');
+      check('eat', 'ate', 'eaten', 'eating');
+      check('drink', 'drank', 'drunk', 'drinking');
+      check('teach', 'taught', 'taught', 'teaching');
+      check('begin', 'began', 'begun', 'beginning');
+      check('choose', 'chose', 'chosen', 'choosing');
+      check('give', 'gave', 'given', 'giving');
+      check('take', 'took', 'taken', 'taking');
+      check('forget', 'forgot', 'forgotten', 'forgetting');
+      check('read', 'read', 'read', 'reading');
+      check('study', 'studied', 'studied', 'studying');
+      check('carry', 'carried', 'carried', 'carrying');
+    });
+
+    test('shuffle keeps the same verb set in a different order', () {
+      final verbs = builtInWords.where((w) => w.categoryId == 'verb').toList();
+      final shuffled = [...verbs]..shuffle(Random(7));
+      expect(shuffled.map((w) => w.id).toSet(), verbs.map((w) => w.id).toSet());
+      expect(
+        shuffled.map((w) => w.id).toList(),
+        isNot(verbs.map((w) => w.id).toList()),
+      );
+    });
   });
 
   test('deck json round trip', () {

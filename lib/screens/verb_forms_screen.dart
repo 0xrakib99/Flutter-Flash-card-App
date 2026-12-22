@@ -3,6 +3,9 @@ import 'package:get/get.dart';
 
 import '../controllers/app_controller.dart';
 import '../data/verb_forms.dart';
+import '../data/words.dart';
+import '../widgets/common.dart';
+import 'study_screen.dart';
 
 /// V1 / V2 / V3 / V+ing table for every built-in verb, searchable,
 /// with the current verb highlighted and TTS for each row.
@@ -31,7 +34,7 @@ class _VerbFormsScreenState extends State<VerbFormsScreen> {
     }).toList();
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text('verb_forms'.tr)),
+      appBar: AppAppBar(title: 'verb_forms'.tr),
       body: Column(
         children: [
           Padding(
@@ -69,43 +72,58 @@ class _VerbFormsScreenState extends State<VerbFormsScreen> {
                     itemBuilder: (_, i) {
                       final f = rows[i];
                       final current = f.v1 == widget.currentWord;
-                      return Container(
-                        color: current ? scheme.primaryContainer : null,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                for (final form in [f.v1, f.v2, f.v3, f.vIng])
-                                  Expanded(
-                                    child: Text(
-                                      form,
-                                      style: TextStyle(
-                                        fontWeight: current
-                                            ? FontWeight.bold
-                                            : FontWeight.w500,
+                      return InkWell(
+                        onTap: () {
+                          final matches = builtInWords.where(
+                            (w) => w.word == f.v1 && w.categoryId == 'verb',
+                          );
+                          if (matches.isNotEmpty) {
+                            Get.to(
+                              () => StudyScreen(
+                                title: f.v1,
+                                cards: [matches.first],
+                              ),
+                            );
+                          }
+                        },
+                        child: Container(
+                          color: current ? scheme.primaryContainer : null,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  for (final form in [f.v1, f.v2, f.v3, f.vIng])
+                                    Expanded(
+                                      child: Text(
+                                        form,
+                                        style: TextStyle(
+                                          fontWeight: current
+                                              ? FontWeight.bold
+                                              : FontWeight.w500,
+                                        ),
                                       ),
                                     ),
+                                  IconButton(
+                                    icon: const Icon(Icons.volume_up_outlined),
+                                    tooltip: 'listen'.tr,
+                                    onPressed: () => c.speak(
+                                      '${f.v1}, ${f.v2}, ${f.v3}, ${f.vIng}',
+                                    ),
                                   ),
-                                IconButton(
-                                  icon: const Icon(Icons.volume_up_outlined),
-                                  tooltip: 'listen'.tr,
-                                  onPressed: () => c.speak(
-                                    '${f.v1}, ${f.v2}, ${f.v3}, ${f.vIng}',
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Text(
-                              f.meaning,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: scheme.primary),
-                            ),
-                          ],
+                                ],
+                              ),
+                              Text(
+                                f.meaning,
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: scheme.primary),
+                              ),
+                            ],
+                          ),
                         ),
                       );
                     },

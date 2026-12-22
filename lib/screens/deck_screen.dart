@@ -137,13 +137,13 @@ class DeckScreen extends StatelessWidget {
       final deck = c.decks.firstWhereOrNull((d) => d.id == deckId);
       if (deck == null) {
         return Scaffold(
-          appBar: AppBar(title: Text('my_decks'.tr)),
+          appBar: AppAppBar(title: 'my_decks'.tr),
           body: Center(child: Text('no_results'.tr)),
         );
       }
       return Scaffold(
-        appBar: AppBar(
-          title: Text(deck.name),
+        appBar: AppAppBar(
+          title: deck.name,
           actions: [
             IconButton(
               icon: const Icon(Icons.edit_outlined),

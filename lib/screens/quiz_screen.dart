@@ -14,7 +14,7 @@ class QuizSetupScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Get.find<AppController>();
     return Scaffold(
-      appBar: AppBar(title: Text('quiz'.tr)),
+      appBar: AppAppBar(title: 'quiz'.tr),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -112,12 +112,12 @@ class _QuizScreenState extends State<QuizScreen> {
   Widget build(BuildContext context) {
     if (_questions.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text('quiz'.tr)),
+        appBar: AppAppBar(title: 'quiz'.tr),
         body: Center(child: Text('no_results'.tr)),
       );
     }
     return Scaffold(
-      appBar: AppBar(title: Text('quiz'.tr)),
+      appBar: AppAppBar(title: 'quiz'.tr),
       body: _finished ? _buildResult(context) : _buildQuestion(context),
     );
   }

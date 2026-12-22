@@ -2,10 +2,13 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flash_cards/controllers/app_controller.dart';
+import 'package:flash_cards/data/verb_examples.dart';
 import 'package:flash_cards/data/verb_forms.dart';
 import 'package:flash_cards/data/words.dart';
 import 'package:flash_cards/main.dart';
 import 'package:flash_cards/models.dart';
+import 'package:flash_cards/screens/study_screen.dart';
+import 'package:flash_cards/translations.dart';
 import 'package:flash_cards/services/quiz.dart';
 import 'package:flash_cards/services/store.dart';
 import 'package:flutter/material.dart';
@@ -230,6 +233,13 @@ void main() {
 
     expect(find.byType(NavigationDestination), findsNWidgets(5));
     expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+    // AppBar logo is at the exact horizontal center, title below it.
+    final logo = find.byKey(const ValueKey('appbar-logo'));
+    expect(logo, findsOneWidget);
+    final screenWidth =
+        tester.view.physicalSize.width / tester.view.devicePixelRatio;
+    expect(tester.getCenter(logo).dx, closeTo(screenWidth / 2, 1));
+    expect(find.text('হোম'), findsWidgets);
     // Home shows real total word count.
     expect(find.text('${builtInWords.length}'), findsWidgets);
 
@@ -323,5 +333,147 @@ void main() {
     expect(back.name, 'Test');
     expect(back.cards.single.meaning, 'বই');
     expect(back.cards.single.isCustom, isTrue);
+  });
+
+  group('verb card content', () {
+    test('every verb has exactly 3 sentences with Bangla + forms', () {
+      final verbs = builtInWords.where((w) => w.categoryId == 'verb').toList();
+      expect(verbs.length, 106);
+      expect(verbExamplesByWord.length, 106);
+      for (final v in verbs) {
+        final examples = verbExamplesByWord[v.word];
+        expect(examples, isNotNull, reason: v.word);
+        expect(examples!.length, 3, reason: v.word);
+        for (final e in examples) {
+          expect(e.english.trim(), endsWith('.'), reason: v.word);
+          expect(
+            e.english.split(' ').length,
+            greaterThanOrEqualTo(3),
+            reason: '${v.word}: ${e.english}',
+          );
+          expect(e.bangla.trim(), endsWith('।'), reason: v.word);
+          expect(e.bangla.length, greaterThan(5), reason: v.word);
+        }
+        expect(
+          examples.map((e) => e.english).toSet().length,
+          3,
+          reason: v.word,
+        );
+        final f = verbFormsByWord[v.word]!;
+        expect(
+          [f.v1, f.v2, f.v3, f.vIng].every((x) => x.isNotEmpty),
+          isTrue,
+          reason: v.word,
+        );
+      }
+    });
+
+    test('eat card has meaning, forms and its 3 sentences', () {
+      final eat = builtInWords.firstWhere((w) => w.word == 'eat');
+      expect(eat.meaning, 'খাওয়া');
+      final f = verbFormsByWord['eat']!;
+      expect([f.v1, f.v2, f.v3, f.vIng], ['eat', 'ate', 'eaten', 'eating']);
+      expect(verbExamplesByWord['eat']!.map((e) => e.english).toList(), [
+        'We eat together every night.',
+        'I ate an apple this morning.',
+        'She is eating lunch now.',
+      ]);
+      expect(verbExamplesByWord['eat']!.map((e) => e.bangla).toList(), [
+        'আমরা প্রতি রাতে একসঙ্গে খাই।',
+        'আজ সকালে আমি একটি আপেল খেয়েছি।',
+        'সে এখন দুপুরের খাবার খাচ্ছে।',
+      ]);
+    });
+  });
+
+  testWidgets('verb study card shows everything in one card, no overflow', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    late Directory tmp;
+    await tester.runAsync(() async {
+      tmp = await Directory.systemTemp.createTemp('flashcards_verb');
+      Hive.init(tmp.path);
+      final store = await Store.open();
+      Get.put(AppController(store));
+    });
+    final eat = builtInWords.firstWhere((w) => w.word == 'eat');
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: AppTranslations(),
+        locale: const Locale('bn'),
+        home: StudyScreen(title: 'ক্রিয়া (Verb)', cards: [eat]),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.takeException(), isNull);
+    for (final text in [
+      'eat',
+      'খাওয়া',
+      'Present (V1)',
+      'Past (V2)',
+      'Past Participle (V3)',
+      'V+ing',
+      'ate',
+      'eaten',
+      'eating',
+      'We eat together every night.',
+      'আমরা প্রতি রাতে একসঙ্গে খাই।',
+      'I ate an apple this morning.',
+      'আজ সকালে আমি একটি আপেল খেয়েছি।',
+      'She is eating lunch now.',
+      'সে এখন দুপুরের খাবার খাচ্ছে।',
+    ]) {
+      expect(find.text(text), findsWidgets, reason: text);
+    }
+    final logo = find.byKey(const ValueKey('appbar-logo'));
+    expect(logo, findsOneWidget);
+    expect(tester.getCenter(logo).dx, closeTo(160, 1));
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -400),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.takeException(), isNull);
+    await tester.runAsync(() async {
+      await Hive.close();
+      await tmp.delete(recursive: true);
+    });
+    Get.reset();
+  });
+
+  testWidgets('non-verb card still flips to meaning + sentence', (
+    tester,
+  ) async {
+    late Directory tmp;
+    await tester.runAsync(() async {
+      tmp = await Directory.systemTemp.createTemp('flashcards_noun');
+      Hive.init(tmp.path);
+      final store = await Store.open();
+      Get.put(AppController(store));
+    });
+    final noun = builtInWords.firstWhere((w) => w.categoryId == 'noun');
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: AppTranslations(),
+        locale: const Locale('bn'),
+        home: StudyScreen(title: noun.word, cards: [noun]),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text(noun.word), findsWidgets);
+    await tester.tap(find.text(noun.word).first);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text(noun.meaning), findsWidgets);
+    expect(find.text(noun.example), findsWidgets);
+    expect(find.text(noun.exampleBn), findsWidgets);
+    expect(tester.takeException(), isNull);
+    await tester.runAsync(() async {
+      await Hive.close();
+      await tmp.delete(recursive: true);
+    });
+    Get.reset();
   });
 }

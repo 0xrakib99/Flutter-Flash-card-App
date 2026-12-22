@@ -11,6 +11,12 @@ Rakib Al Hasan (Code Craft BD).
   English example sentence and its complete Bangla translation
 - Flashcard study with flip animation, "I know / I don't know" marking,
   shuffle and session summary
+- **Verb cards**: one card shows the verb, Bangla meaning, the
+  Present (V1) / Past (V2) / Past Participle (V3) / V+ing forms table
+  and 3 example sentences (present, past, future/continuous), each
+  with its Bangla translation; the app logo sits centered in the
+  AppBar with the screen title below it and the settings gear on
+  the right
 - **Quiz**: 10-question multiple choice per category or all words, with
   score, wrong-answer review and saved history
 - Search in English or Bangla
@@ -37,7 +43,7 @@ flutter build apk --release --target-platform android-arm64
 flutter build web --release
 ```
 
-App ID: `com.rakib.flashcards` · Version 1.0.0+2
+App ID: `com.rakib.flashcards` · Version 1.0.0+4
 
 Note: launcher/web icon PNGs are generated artwork; if they are missing
 after a fresh clone, regenerate them from `assets/icon.png` sizes

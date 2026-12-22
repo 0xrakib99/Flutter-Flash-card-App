@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../controllers/app_controller.dart';
 import '../services/store.dart';
+import '../widgets/common.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -18,7 +19,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Get.find<AppController>();
     return Scaffold(
-      appBar: AppBar(title: Text('settings'.tr)),
+      appBar: AppAppBar(title: 'settings'.tr),
       body: Obx(
         () => ListView(
           padding: const EdgeInsets.all(16),
@@ -155,7 +156,7 @@ class SettingsScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.info_outline),
               title: Text('about'.tr),
-              subtitle: Text('${'about_text'.tr}\n${'version'.tr}: 1.0.0'),
+              subtitle: Text('${'about_text'.tr}\n${'version'.tr}: 1.0.0+4'),
             ),
           ],
         ),

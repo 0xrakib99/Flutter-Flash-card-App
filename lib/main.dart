@@ -10,6 +10,7 @@ import 'screens/profile_screen.dart';
 import 'screens/progress_screen.dart';
 import 'screens/settings_screen.dart';
 import 'services/store.dart';
+import 'widgets/common.dart';
 import 'translations.dart';
 
 Future<void> main() async {
@@ -66,15 +67,9 @@ class ShellScreen extends StatelessWidget {
     final titles = ['home', 'cards', 'favorites', 'progress', 'profile'];
     return Obx(
       () => Scaffold(
-        appBar: AppBar(
-          title: Text(titles[c.tabIndex.value].tr),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.settings_outlined),
-              tooltip: 'settings'.tr,
-              onPressed: () => Get.to(() => const SettingsScreen()),
-            ),
-          ],
+        appBar: AppAppBar(
+          title: titles[c.tabIndex.value].tr,
+          onSettings: () => Get.to(() => const SettingsScreen()),
         ),
         body: IndexedStack(index: c.tabIndex.value, children: pages),
         bottomNavigationBar: NavigationBar(

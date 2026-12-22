@@ -234,12 +234,13 @@ void main() {
 
     expect(find.byType(NavigationDestination), findsNWidgets(5));
     expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
-    // AppBar logo is at the exact horizontal center, title below it.
-    final logo = find.byKey(const ValueKey('appbar-logo'));
-    expect(logo, findsOneWidget);
+    // AppBar shows only the centered title text, no app icon/logo.
+    expect(find.byKey(const ValueKey('appbar-logo')), findsNothing);
+    final appBarTitle = find.byKey(const ValueKey('appbar-title'));
+    expect(appBarTitle, findsOneWidget);
     final screenWidth =
         tester.view.physicalSize.width / tester.view.devicePixelRatio;
-    expect(tester.getCenter(logo).dx, closeTo(screenWidth / 2, 1));
+    expect(tester.getCenter(appBarTitle).dx, closeTo(screenWidth / 2, 1));
     expect(find.text('হোম'), findsWidgets);
     // Home shows real total word count.
     expect(find.text('${builtInWords.length}'), findsWidgets);
@@ -455,9 +456,10 @@ void main() {
     ]) {
       expect(find.text(text), findsWidgets, reason: text);
     }
-    final logo = find.byKey(const ValueKey('appbar-logo'));
-    expect(logo, findsOneWidget);
-    expect(tester.getCenter(logo).dx, closeTo(160, 1));
+    expect(find.byKey(const ValueKey('appbar-logo')), findsNothing);
+    final appBarTitle = find.byKey(const ValueKey('appbar-title'));
+    expect(appBarTitle, findsOneWidget);
+    expect(tester.getCenter(appBarTitle).dx, closeTo(160, 1));
     await tester.drag(
       find.byType(SingleChildScrollView),
       const Offset(0, -400),
@@ -506,12 +508,12 @@ void main() {
     await tester.enterText(find.byType(SearchBar), 'eat');
     await tester.pump(const Duration(milliseconds: 500));
     for (final text in [
-      '1. I eat rice.',
+      'I eat rice.',
       'আমি ভাত খাই।',
-      '2. I ate rice.',
-      '3. I have eaten rice.',
-      '4. I am eating rice.',
-      '5. I will eat rice.',
+      'I ate rice.',
+      'I have eaten rice.',
+      'I am eating rice.',
+      'I will eat rice.',
       'আমি ভাত খাব।',
     ]) {
       expect(find.text(text), findsWidgets, reason: text);

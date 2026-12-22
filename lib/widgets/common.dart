@@ -6,10 +6,9 @@ import '../data/verb_examples.dart';
 import '../data/verb_forms.dart';
 import '../models.dart';
 
-/// App bar used on every main screen: the app logo sits in the exact
-/// center at the top with the screen title below it, and the settings
-/// gear (when [onSettings] is given) stays on the right. Extra
-/// [actions] (shuffle, edit, ...) also go on the right.
+/// App bar used on every main screen: only the screen title text,
+/// centered. No app icon/logo. Extra [actions] and the settings gear
+/// (when [onSettings] is given) stay on the right.
 class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget> actions;
@@ -22,44 +21,28 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(88);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      toolbarHeight: 88,
       centerTitle: true,
-      // flexibleSpace keeps the logo at the exact horizontal center,
-      // independent of the back button / action widths.
+      // flexibleSpace keeps the title text at the exact horizontal
+      // center, independent of back button / action widths.
       flexibleSpace: SafeArea(
         child: IgnorePointer(
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 64),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Image.asset(
-                      'assets/icon.png',
-                      key: const ValueKey('appbar-logo'),
-                      width: 40,
-                      height: 40,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+              padding: const EdgeInsets.symmetric(horizontal: 96),
+              child: Text(
+                title,
+                key: const ValueKey('appbar-title'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
           ),
@@ -79,8 +62,8 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 /// Everything about one verb on a single card: the verb, its Bangla
-/// meaning, the Present (V1) / Past (V2) / Past Participle (V3) /
-/// V+ing forms table, and 5 example sentences using all forms
+/// meaning, a polished Present (V1) / Past (V2) / Past Participle
+/// (V3) / V+ing forms panel, and 5 example sentences using all forms
 /// (present, past, have + past participle, continuous, future)
 /// each with its Bangla translation.
 /// The parent provides scrolling.
@@ -92,13 +75,14 @@ class VerbCardDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     final forms = verbFormsByWord[card.word];
     final examples = verbExamplesByWord[card.word] ?? const <VerbExample>[];
-    final formCells = <(String, String)>[
-      ('form_present'.tr, forms?.v1 ?? card.word),
-      ('form_past'.tr, forms?.v2 ?? ''),
-      ('form_past_participle'.tr, forms?.v3 ?? ''),
-      ('form_ing'.tr, forms?.vIng ?? ''),
+    final formCells = <(String, String, String)>[
+      ('V1', 'form_present'.tr, forms?.v1 ?? card.word),
+      ('V2', 'form_past'.tr, forms?.v2 ?? ''),
+      ('V3', 'form_past_participle'.tr, forms?.v3 ?? ''),
+      ('V+ing', 'form_ing'.tr, forms?.vIng ?? ''),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -110,9 +94,10 @@ class VerbCardDetails extends StatelessWidget {
               child: Text(
                 card.word,
                 textAlign: TextAlign.center,
-                style: Theme.of(
-                  context,
-                ).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold),
+                style: textTheme.displaySmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.2,
+                ),
               ),
             ),
             IconButton.filledTonal(
@@ -129,103 +114,246 @@ class VerbCardDetails extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 4),
-        Text(
-          card.meaning,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: scheme.primary,
-            fontWeight: FontWeight.w600,
+        const SizedBox(height: 6),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            decoration: BoxDecoration(
+              color: scheme.primaryContainer,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              card.meaning,
+              textAlign: TextAlign.center,
+              style: textTheme.titleLarge?.copyWith(
+                color: scheme.onPrimaryContainer,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
+        // ---- Verb forms panel ----
         Container(
+          key: const ValueKey('verb-forms-panel'),
           decoration: BoxDecoration(
-            color: scheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: scheme.outlineVariant),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                scheme.primaryContainer.withValues(alpha: 0.55),
+                scheme.surfaceContainerHighest,
+              ],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: scheme.primary.withValues(alpha: 0.25)),
+            boxShadow: [
+              BoxShadow(
+                color: scheme.shadow.withValues(alpha: 0.08),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.fromLTRB(8, 14, 8, 16),
+          child: Column(
             children: [
-              for (final (label, value) in formCells)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.table_chart_outlined,
+                    size: 18,
+                    color: scheme.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      'verb_forms'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleSmall?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < formCells.length; i++) ...[
+                      if (i > 0)
+                        VerticalDivider(
+                          width: 1,
+                          thickness: 1,
+                          color: scheme.outlineVariant.withValues(alpha: 0.7),
+                        ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Column(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: scheme.primary,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  formCells[i].$1,
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: scheme.onPrimary,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              // Fixed label height keeps every value on
+                              // one straight baseline, even when
+                              // "Past Participle (V3)" wraps to 2 lines.
+                              SizedBox(
+                                height: 30,
+                                child: Text(
+                                  formCells[i].$2,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.15,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  formCells[i].$3,
+                                  maxLines: 1,
+                                  style: textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 22),
+        Row(
+          children: [
+            Icon(Icons.menu_book_outlined, size: 20, color: scheme.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'examples_5'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        VerbExamplesList(examples: examples, onSpeak: onSpeak),
+      ],
+    );
+  }
+}
+
+/// The 5 example sentences as polished cards: number badge, English
+/// sentence, Bangla translation below, speaker button on the right.
+class VerbExamplesList extends StatelessWidget {
+  final List<VerbExample> examples;
+  final void Function(String text) onSpeak;
+  const VerbExamplesList({
+    super.key,
+    required this.examples,
+    required this.onSpeak,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      children: [
+        for (var i = 0; i < examples.length; i++) ...[
+          Container(
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: scheme.outlineVariant),
+            ),
+            padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: scheme.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    '${i + 1}',
+                    style: textTheme.labelMedium?.copyWith(
+                      color: scheme.onPrimary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.bold,
+                        examples[i].english,
+                        style: textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          height: 1.35,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          value,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
+                      Text(
+                        examples[i].bangla,
+                        style: textTheme.bodyLarge?.copyWith(
+                          color: scheme.primary,
+                          height: 1.35,
                         ),
                       ),
                     ],
                   ),
                 ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          'examples_5'.tr,
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        for (var i = 0; i < examples.length; i++) ...[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 13,
-                backgroundColor: scheme.primaryContainer,
-                child: Text(
-                  '${i + 1}',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: scheme.onPrimaryContainer,
-                    fontWeight: FontWeight.bold,
-                  ),
+                IconButton(
+                  icon: const Icon(Icons.volume_up_outlined),
+                  tooltip: 'listen'.tr,
+                  onPressed: () => onSpeak(examples[i].english),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      examples[i].english,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      examples[i].bangla,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyLarge?.copyWith(color: scheme.primary),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.volume_up_outlined),
-                tooltip: 'listen'.tr,
-                onPressed: () => onSpeak(examples[i].english),
-              ),
-            ],
+              ],
+            ),
           ),
-          if (i < examples.length - 1) const SizedBox(height: 12),
+          if (i < examples.length - 1) const SizedBox(height: 10),
         ],
       ],
     );

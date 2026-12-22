@@ -167,34 +167,12 @@ class _VerbFormsScreenState extends State<VerbFormsScreen> {
                                             fontWeight: FontWeight.bold,
                                           ),
                                     ),
-                                    const SizedBox(height: 6),
-                                    for (
-                                      var j = 0;
-                                      j < examples.length;
-                                      j++
-                                    ) ...[
-                                      Text(
-                                        '${j + 1}. ${examples[j].english}',
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.bodyLarge,
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          left: 18,
-                                        ),
-                                        child: Text(
-                                          examples[j].bangla,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyLarge
-                                              ?.copyWith(color: scheme.primary),
-                                        ),
-                                      ),
-                                      if (j < examples.length - 1)
-                                        const SizedBox(height: 8),
-                                    ],
                                     const SizedBox(height: 8),
+                                    VerbExamplesList(
+                                      examples: examples,
+                                      onSpeak: c.speak,
+                                    ),
+                                    const SizedBox(height: 12),
                                     OutlinedButton.icon(
                                       onPressed: () {
                                         final matches = builtInWords.where(

@@ -1,0 +1,279 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../controllers/app_controller.dart';
+import '../models.dart';
+
+class StudyScreen extends StatefulWidget {
+  final String title;
+  final List<WordCard> cards;
+  final int startIndex;
+  const StudyScreen({
+    super.key,
+    required this.title,
+    required this.cards,
+    this.startIndex = 0,
+  });
+
+  @override
+  State<StudyScreen> createState() => _StudyScreenState();
+}
+
+class _StudyScreenState extends State<StudyScreen> {
+  late List<WordCard> _cards;
+  int _index = 0;
+  bool _flipped = false;
+  int _knownCount = 0;
+  int _unknownCount = 0;
+  bool _done = false;
+
+  AppController get c => Get.find<AppController>();
+  WordCard get card => _cards[_index];
+
+  @override
+  void initState() {
+    super.initState();
+    _cards = [...widget.cards];
+    _index = widget.startIndex.clamp(0, _cards.isEmpty ? 0 : _cards.length - 1);
+  }
+
+  @override
+  void dispose() {
+    c.tts.stop();
+    super.dispose();
+  }
+
+  void _answer(bool knows) {
+    c.markStudied(card.id, knows);
+    setState(() {
+      if (knows) {
+        _knownCount++;
+      } else {
+        _unknownCount++;
+      }
+      _flipped = false;
+      if (_index + 1 >= _cards.length) {
+        _done = true;
+      } else {
+        _index++;
+      }
+    });
+  }
+
+  void _restart({bool shuffle = false}) {
+    setState(() {
+      if (shuffle) _cards.shuffle(Random());
+      _index = 0;
+      _flipped = false;
+      _knownCount = 0;
+      _unknownCount = 0;
+      _done = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_cards.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text(widget.title)),
+        body: Center(child: Text('no_results'.tr)),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.title),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.shuffle),
+            tooltip: 'shuffle'.tr,
+            onPressed: () => _restart(shuffle: true),
+          ),
+        ],
+      ),
+      body: _done ? _buildDone(context) : _buildCard(context),
+    );
+  }
+
+  Widget _buildDone(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.emoji_events_outlined,
+              size: 64,
+              color: Colors.amber,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'session_done'.tr,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'session_summary'.trParams({
+                'known': '$_knownCount',
+                'unknown': '$_unknownCount',
+              }),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: () => _restart(shuffle: true),
+              icon: const Icon(Icons.replay),
+              label: Text('study_again'.tr),
+            ),
+            const SizedBox(height: 8),
+            TextButton(onPressed: () => Get.back(), child: Text('back'.tr)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCard(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: LinearProgressIndicator(
+                  value: (_index + 1) / _cards.length,
+                  minHeight: 8,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text('${_index + 1} / ${_cards.length}'),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => _flipped = !_flipped),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
+                  child: ScaleTransition(
+                    scale: Tween(begin: 0.96, end: 1.0).animate(anim),
+                    child: child,
+                  ),
+                ),
+                child: Card(
+                  key: ValueKey('${card.id}-$_flipped'),
+                  elevation: 3,
+                  color: _flipped
+                      ? scheme.primaryContainer
+                      : scheme.surfaceContainerHighest,
+                  child: SizedBox.expand(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: _flipped
+                            ? [
+                                Text(
+                                  card.meaning,
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.headlineMedium,
+                                ),
+                                if (card.pos.isNotEmpty) ...[
+                                  const SizedBox(height: 8),
+                                  Chip(label: Text(card.pos)),
+                                ],
+                                if (card.example.isNotEmpty) ...[
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    card.example,
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyLarge,
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.volume_up_outlined),
+                                    tooltip: 'listen'.tr,
+                                    onPressed: () => c.speak(card.example),
+                                  ),
+                                ],
+                              ]
+                            : [
+                                Text(
+                                  card.word,
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.displaySmall,
+                                ),
+                                const SizedBox(height: 12),
+                                IconButton.filledTonal(
+                                  icon: const Icon(Icons.volume_up),
+                                  tooltip: 'listen'.tr,
+                                  onPressed: () => c.speak(card.word),
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'tap_to_flip'.tr,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _answer(false),
+                  icon: const Icon(Icons.close, color: Colors.red),
+                  label: Text('dont_know'.tr),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Obx(
+                () => IconButton(
+                  icon: Icon(
+                    c.isFavorite(card.id)
+                        ? Icons.favorite
+                        : Icons.favorite_border,
+                    color: c.isFavorite(card.id) ? Colors.red : null,
+                  ),
+                  onPressed: () => c.toggleFavorite(card.id),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => _answer(true),
+                  icon: const Icon(Icons.check),
+                  label: Text('know'.tr),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

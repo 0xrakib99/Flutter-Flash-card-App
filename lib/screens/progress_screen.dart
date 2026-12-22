@@ -1,176 +1,154 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../controllers/progress_controller.dart';
+import '../controllers/app_controller.dart';
+import '../data/words.dart';
+import '../services/store.dart';
+import '../widgets/common.dart';
 
 class ProgressScreen extends StatelessWidget {
-  ProgressScreen({super.key});
-
-  final ProgressController controller = Get.put(ProgressController(), permanent: true);
-
-  final Color primaryColor = const Color(0xFF582493);
-  final Color backgroundColor = const Color(0xFFF6F5FC);
+  const ProgressScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      appBar: AppBar(
-        backgroundColor: backgroundColor,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back, color: Colors.black87),
-        ),
-        title: const Text(
-          'Progress',
-          style: TextStyle(
-            color: Colors.black87,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: Obx(() {
-        final studied = controller.studied.value;
-        final total = controller.total.value;
-        final progress = total > 0 ? studied / total : 0.0;
-
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    const Text(
-                      'Daily Progress',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+    final c = Get.find<AppController>();
+    return Obx(() {
+      final now = DateTime.now();
+      final last7 = List.generate(7, (i) {
+        final d = DateTime(
+          now.year,
+          now.month,
+          now.day,
+        ).subtract(Duration(days: 6 - i));
+        return (d, c.studyDays[dayKey(d)] ?? 0);
+      });
+      final maxCount = last7
+          .map((e) => e.$2)
+          .fold<int>(1, (a, b) => a > b ? a : b);
+      final total = c.totalWords;
+      final learned = c.learnedCount;
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${'learned'.tr}: $learned / $total',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(
+                    value: total == 0 ? 0 : learned / total,
+                    minHeight: 10,
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('${'streak'.tr}: ${c.streak} ${'days'.tr}'),
+                      Text(
+                        '${'today_goal'.tr}: ${c.todayCount} / ${c.dailyGoal.value}',
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      height: 200,
-                      width: 200,
-                      child: Stack(
-                        alignment: Alignment.center,
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text('last_7_days'.tr, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (final (date, count) in last7)
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          SizedBox(
-                            height: 200,
-                            width: 200,
-                            child: CircularProgressIndicator(
-                              value: progress.clamp(0.0, 1.0),
-                              strokeWidth: 12,
-                              backgroundColor: Colors.grey.shade200,
-                              valueColor: AlwaysStoppedAnimation<Color>(primaryColor),
+                          Text(
+                            '$count',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: 4),
+                          Container(
+                            height: 80 * (count / maxCount) + 4,
+                            margin: const EdgeInsets.symmetric(horizontal: 6),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.primary,
+                              borderRadius: BorderRadius.circular(4),
                             ),
                           ),
+                          const SizedBox(height: 4),
                           Text(
-                            '${(progress.clamp(0.0, 1.0) * 100).toInt()}%',
-                            style: TextStyle(
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                              color: primaryColor,
-                            ),
+                            '${date.day}/${date.month}',
+                            style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    Text(
-                      '$studied / $total cards',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.grey.shade600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 25),
-              Row(
-                children: [
-                  _statItem(Icons.flag_rounded, 'Studied', studied.toString(), primaryColor),
-                  const SizedBox(width: 12),
-                  _statItem(Icons.done_all_rounded, 'Total', total.toString(), Colors.green),
                 ],
               ),
-              const SizedBox(height: 25),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: () {
-                    controller.studied.value = 0;
-                    controller.total.value = 0;
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red.shade50,
-                    foregroundColor: Colors.red,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Reset Progress',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'category_progress'.tr,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 8),
+          for (final cat in categories)
+            Card(
+              child: ListTile(
+                leading: Icon(categoryIcon(cat.icon)),
+                title: Text(categoryName(cat)),
+                subtitle: LinearProgressIndicator(
+                  value: c.cardsInCategory(cat.id).isEmpty
+                      ? 0
+                      : c.learnedInCategory(cat.id) /
+                            c.cardsInCategory(cat.id).length,
+                ),
+                trailing: Text(
+                  '${c.learnedInCategory(cat.id)}/${c.cardsInCategory(cat.id).length}',
+                ),
+              ),
+            ),
+          const SizedBox(height: 16),
+          Text(
+            'quiz_history'.tr,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 8),
+          if (c.quizHistory.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text('no_quiz_yet'.tr),
+            )
+          else
+            for (final q in c.quizHistory.reversed.take(10))
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.quiz_outlined),
+                  title: Text('${q.score} / ${q.total}'),
+                  subtitle: Text(
+                    _formatDate(DateTime.fromMillisecondsSinceEpoch(q.dateMs)),
                   ),
                 ),
               ),
-            ],
-          ),
-        );
-      }),
-    );
+        ],
+      );
+    });
   }
 
-  Widget _statItem(IconData icon, String label, String value, Color color) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  String _formatDate(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year} '
+      '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 }

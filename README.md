@@ -1,17 +1,44 @@
-# flash_cards
+# Flash Cards
 
-A new Flutter project.
+Learn English vocabulary with Bangla meanings — a Flutter flashcard app by
+Rakib Al Hasan (Code Craft BD).
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- **520 built-in words** across 10 categories (Daily Life, Food & Drink,
+  Travel, Education, Technology, Nature, Health, Business & Work, Common
+  Verbs, Adjectives), each with Bangla meaning, part of speech and an
+  example sentence
+- Flashcard study with flip animation, "I know / I don't know" marking,
+  shuffle and session summary
+- **Quiz**: 10-question multiple choice per category or all words, with
+  score, wrong-answer review and saved history
+- Search in English or Bangla
+- Favorites, learned tracking, daily goal, day streak and 7-day progress
+- English pronunciation (device text-to-speech) with adjustable speed
+- **My decks**: create your own decks and cards (full CRUD)
+- Daily study reminder notification
+- Backup export/import as a local JSON file (merge, no account needed)
+- Bangla + English UI, light/dark/system theme
+- Everything is stored locally with Hive — works offline (except nothing
+  needs the internet at all)
 
-A few resources to get you started if this is your first Flutter project:
+## Run
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter pub get
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Build
+
+```bash
+flutter build apk --release --target-platform android-arm64
+flutter build web --release
+```
+
+App ID: `com.rakib.flashcards` · Version 1.0.0+1
+
+Note: launcher/web icon PNGs are generated artwork; if they are missing
+after a fresh clone, regenerate them from `assets/icon.png` sizes
+48/72/96/144/192/512 into the Android `mipmap-*` folders and `web/icons/`.

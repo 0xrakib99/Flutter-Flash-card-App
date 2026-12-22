@@ -1,0 +1,255 @@
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flash_cards/controllers/app_controller.dart';
+import 'package:flash_cards/data/words.dart';
+import 'package:flash_cards/main.dart';
+import 'package:flash_cards/models.dart';
+import 'package:flash_cards/services/quiz.dart';
+import 'package:flash_cards/services/store.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:hive_ce/hive.dart';
+
+void main() {
+  group('built-in vocabulary', () {
+    test('has 500+ unique words with meaning, pos and example', () {
+      expect(builtInWords.length, greaterThanOrEqualTo(500));
+      final words = builtInWords.map((w) => w.word.toLowerCase()).toSet();
+      expect(words.length, builtInWords.length, reason: 'words must be unique');
+      final ids = builtInWords.map((w) => w.id).toSet();
+      expect(ids.length, builtInWords.length);
+      for (final w in builtInWords) {
+        expect(w.word, isNotEmpty);
+        expect(w.meaning, isNotEmpty, reason: w.word);
+        expect(w.pos, isNotEmpty, reason: w.word);
+        expect(w.example, isNotEmpty, reason: w.word);
+        expect(categories.map((c) => c.id), contains(w.categoryId));
+      }
+    });
+
+    test('every category has words', () {
+      for (final cat in categories) {
+        expect(
+          builtInWords.where((w) => w.categoryId == cat.id).length,
+          greaterThan(30),
+          reason: cat.id,
+        );
+      }
+    });
+  });
+
+  group('quiz builder', () {
+    test('options are unique and contain the answer once', () {
+      final qs = buildQuiz(
+        builtInWords,
+        builtInWords,
+        count: 10,
+        random: Random(7),
+      );
+      expect(qs.length, 10);
+      for (final q in qs) {
+        expect(q.options.length, 4);
+        expect(q.options.toSet().length, 4);
+        expect(q.options[q.correctIndex], q.card.meaning);
+      }
+    });
+
+    test('small pool still gets 4 options from fallback', () {
+      final pool = builtInWords.take(2).toList();
+      final qs = buildQuiz(pool, builtInWords, count: 10, random: Random(3));
+      expect(qs.length, 2);
+      for (final q in qs) {
+        expect(q.options.length, 4);
+      }
+    });
+  });
+
+  group('streak', () {
+    test('counts consecutive days ending today', () {
+      final now = DateTime(2026, 12, 22);
+      final days = {
+        dayKey(now): 5,
+        dayKey(now.subtract(const Duration(days: 1))): 3,
+        dayKey(now.subtract(const Duration(days: 2))): 1,
+        dayKey(now.subtract(const Duration(days: 4))): 9,
+      };
+      expect(streakDays(days, now), 3);
+    });
+
+    test('not studying yet today keeps yesterday streak', () {
+      final now = DateTime(2026, 12, 22);
+      final days = {
+        dayKey(now.subtract(const Duration(days: 1))): 3,
+        dayKey(now.subtract(const Duration(days: 2))): 1,
+      };
+      expect(streakDays(days, now), 2);
+      expect(streakDays({}, now), 0);
+    });
+  });
+
+  group('store + backup', () {
+    late Directory tmp;
+    late Store store;
+    late AppController c;
+
+    setUp(() async {
+      tmp = await Directory.systemTemp.createTemp('flashcards_test');
+      Hive.init(tmp.path);
+      store = await Store.open();
+      c = AppController(store);
+      c.onInit();
+    });
+
+    tearDown(() async {
+      await Hive.close();
+      await tmp.delete(recursive: true);
+      Get.reset();
+    });
+
+    test('fresh store is empty (no fake/demo data)', () {
+      expect(c.favorites, isEmpty);
+      expect(c.learnedCount, 0);
+      expect(c.decks, isEmpty);
+      expect(c.todayCount, 0);
+      expect(c.totalWords, builtInWords.length);
+    });
+
+    test('favorite and known persist in store', () async {
+      final id = builtInWords.first.id;
+      await c.toggleFavorite(id);
+      await c.markStudied(id, true);
+      expect(store.favorites, contains(id));
+      expect(store.known[id]?.known, isTrue);
+      expect(c.todayCount, 1);
+      expect(c.learnedCount, 1);
+    });
+
+    test('deck and card CRUD', () async {
+      final deck = await c.createDeck('My Words');
+      await c.addCard(deck, word: 'apple', meaning: 'আপেল');
+      expect(c.decks.single.cards.length, 1);
+      final card = c.decks.single.cards.single;
+      await c.editCard(deck, card, word: 'apple', meaning: 'আপেল ফল');
+      expect(c.decks.single.cards.single.meaning, 'আপেল ফল');
+      await c.toggleFavorite(card.id);
+      await c.deleteCard(deck, c.decks.single.cards.single);
+      expect(c.decks.single.cards, isEmpty);
+      expect(c.favorites, isNot(contains(card.id)));
+      await c.renameDeck(deck, 'Renamed');
+      expect(c.decks.single.name, 'Renamed');
+      await c.deleteDeck(deck);
+      expect(c.decks, isEmpty);
+      expect(store.decks, isEmpty);
+    });
+
+    test('search finds English and Bangla', () {
+      final w = builtInWords.first;
+      expect(c.search(w.word).map((e) => e.id), contains(w.id));
+      expect(c.search(w.meaning).map((e) => e.id), contains(w.id));
+      expect(c.search('zzzznotaword'), isEmpty);
+    });
+
+    test('backup round trip merges and is idempotent', () async {
+      final deck = await c.createDeck('Trip');
+      await c.addCard(deck, word: 'hotel', meaning: 'হোটেল');
+      await c.toggleFavorite(builtInWords[5].id);
+      await c.markStudied(builtInWords[5].id, true);
+      await c.recordQuiz(8, 10);
+      final backup = store.exportBackup();
+
+      // Wipe and import.
+      await store.box.clear();
+      c.reload();
+      expect(c.decks, isEmpty);
+      await store.importBackup(Store.validateBackup(backup));
+      c.reload();
+      expect(c.decks.single.name, 'Trip');
+      expect(c.decks.single.cards.single.word, 'hotel');
+      expect(c.favorites, contains(builtInWords[5].id));
+      expect(c.learnedCount, 1);
+      expect(c.quizHistory.single.score, 8);
+
+      // Second import changes nothing.
+      await store.importBackup(Store.validateBackup(backup));
+      c.reload();
+      expect(c.decks.length, 1);
+      expect(c.quizHistory.length, 1);
+      expect(c.favorites.length, 1);
+    });
+
+    test('corrupt and newer backups are rejected before mutating', () {
+      expect(
+        () => Store.validateBackup({'app': 'other'}),
+        throwsFormatException,
+      );
+      expect(() => Store.validateBackup('junk'), throwsFormatException);
+      expect(
+        () => Store.validateBackup({'app': 'flashcards-bd', 'version': 99}),
+        throwsFormatException,
+      );
+    });
+  });
+
+  testWidgets('app shell shows 5 tabs and settings gear', (tester) async {
+    late Directory tmp;
+    late AppController controller;
+    await tester.runAsync(() async {
+      tmp = await Directory.systemTemp.createTemp('flashcards_widget');
+      Hive.init(tmp.path);
+      final store = await Store.open();
+      controller = Get.put(AppController(store));
+    });
+    await tester.pumpWidget(FlashCardsApp(controller: controller));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+    // Home shows real total word count.
+    expect(find.text('${builtInWords.length}'), findsWidgets);
+
+    // Visit every tab without exceptions.
+    for (final icon in [
+      Icons.style_outlined,
+      Icons.favorite_border,
+      Icons.bar_chart_outlined,
+      Icons.person_outline,
+      Icons.home_outlined,
+    ]) {
+      await tester.tap(find.byIcon(icon).last);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.takeException(), isNull);
+    }
+
+    await tester.runAsync(() async {
+      await Hive.close();
+      await tmp.delete(recursive: true);
+    });
+    Get.reset();
+  });
+
+  test('deck json round trip', () {
+    final deck = Deck(
+      id: 'd1',
+      name: 'Test',
+      updatedAt: 42,
+      cards: [
+        const WordCard(
+          id: 'c1',
+          word: 'book',
+          meaning: 'বই',
+          pos: 'noun',
+          example: 'Read a book.',
+          categoryId: 'custom',
+          isCustom: true,
+          deckId: 'd1',
+        ),
+      ],
+    );
+    final back = Deck.fromJson(deck.toJson());
+    expect(back.name, 'Test');
+    expect(back.cards.single.meaning, 'বই');
+    expect(back.cards.single.isCustom, isTrue);
+  });
+}

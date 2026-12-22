@@ -1,30 +1,114 @@
-import 'package:flash_cards/screens/bottom_nav_screen.dart';
-import 'package:flash_cards/translations/app_translations.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 
-void main() {
-  runApp(const MyApp());
+import 'controllers/app_controller.dart';
+import 'screens/cards_screen.dart';
+import 'screens/favorites_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/progress_screen.dart';
+import 'screens/settings_screen.dart';
+import 'services/store.dart';
+import 'translations.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Hive.initFlutter();
+  final store = await Store.open();
+  final controller = Get.put(AppController(store));
+  runApp(FlashCardsApp(controller: controller));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class FlashCardsApp extends StatelessWidget {
+  final AppController controller;
+  const FlashCardsApp({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {
+    const seed = Color(0xFF00897B);
     return GetMaterialApp(
+      title: 'Flash Cards',
       debugShowCheckedModeBanner: false,
-      title: 'Flashcard App',
       translations: AppTranslations(),
-      locale: const Locale('en', 'US'),
-      fallbackLocale: const Locale('en', 'US'),
+      locale: Locale(controller.language.value),
+      fallbackLocale: const Locale('bn'),
       theme: ThemeData(
         useMaterial3: true,
-        colorSchemeSeed: const Color(0xFF582493),
+        colorScheme: ColorScheme.fromSeed(seedColor: seed),
       ),
-      home: BottomNavScreen(),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: seed,
+          brightness: Brightness.dark,
+        ),
+      ),
+      themeMode: controller.themeMode,
+      home: const ShellScreen(),
     );
   }
 }
 
+class ShellScreen extends StatelessWidget {
+  const ShellScreen({super.key});
 
+  @override
+  Widget build(BuildContext context) {
+    final c = Get.find<AppController>();
+    final pages = [
+      const HomeScreen(),
+      const CardsScreen(),
+      const FavoritesScreen(),
+      const ProgressScreen(),
+      const ProfileScreen(),
+    ];
+    final titles = ['home', 'cards', 'favorites', 'progress', 'profile'];
+    return Obx(
+      () => Scaffold(
+        appBar: AppBar(
+          title: Text(titles[c.tabIndex.value].tr),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.settings_outlined),
+              tooltip: 'settings'.tr,
+              onPressed: () => Get.to(() => const SettingsScreen()),
+            ),
+          ],
+        ),
+        body: IndexedStack(index: c.tabIndex.value, children: pages),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: c.tabIndex.value,
+          onDestinationSelected: (i) => c.tabIndex.value = i,
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home),
+              label: 'home'.tr,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.style_outlined),
+              selectedIcon: const Icon(Icons.style),
+              label: 'cards'.tr,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.favorite_border),
+              selectedIcon: const Icon(Icons.favorite),
+              label: 'favorites'.tr,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.bar_chart_outlined),
+              selectedIcon: const Icon(Icons.bar_chart),
+              label: 'progress'.tr,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.person_outline),
+              selectedIcon: const Icon(Icons.person),
+              label: 'profile'.tr,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

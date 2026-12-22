@@ -64,11 +64,12 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// Everything about one verb on a single card: the verb, its Bangla
-/// meaning, a polished Present / Past / Past Participle
-/// (V3) / V+ing forms panel, and 5 example sentences using all forms
-/// (present, past, have + past participle, continuous, future)
-/// each with its Bangla translation.
+/// Back of a verb study card, in the same style as the other
+/// parts-of-speech cards: the Bangla meaning big at the top, a
+/// "verb" pill under it, a polished Present / Past / Past
+/// Participle (V3) / V+ing forms panel, then the 5 example
+/// sentences (present, past, have + past participle, continuous,
+/// future) as numbered cards, each with its Bangla translation.
 /// The parent provides scrolling.
 class VerbCardDetails extends StatelessWidget {
   final WordCard card;
@@ -95,15 +96,16 @@ class VerbCardDetails extends StatelessWidget {
             const SizedBox(width: 48),
             Expanded(
               child: Text(
-                card.word,
+                card.meaning,
+                key: const ValueKey('verb-card-meaning'),
                 textAlign: TextAlign.center,
-                style: textTheme.displaySmall?.copyWith(
+                style: textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  letterSpacing: 0.2,
                 ),
               ),
             ),
             IconButton.filledTonal(
+              key: const ValueKey('verb-card-back-speaker'),
               icon: const Icon(Icons.volume_up),
               tooltip: 'listen'.tr,
               onPressed: () => onSpeak(
@@ -117,22 +119,11 @@ class VerbCardDetails extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            decoration: BoxDecoration(
-              color: scheme.primaryContainer,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              card.meaning,
-              textAlign: TextAlign.center,
-              style: textTheme.titleLarge?.copyWith(
-                color: scheme.onPrimaryContainer,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+          child: Chip(
+            key: const ValueKey('verb-card-pos-pill'),
+            label: Text(card.pos.isEmpty ? 'verb' : card.pos),
           ),
         ),
         const SizedBox(height: 20),

@@ -441,74 +441,157 @@ void main() {
     });
   });
 
-  testWidgets('verb study card shows everything in one card, no overflow', (
+  testWidgets(
+    'verb card front is base form, tap flips to meaning + 5 sentences',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      late Directory tmp;
+      await tester.runAsync(() async {
+        tmp = await Directory.systemTemp.createTemp('flashcards_verb');
+        Hive.init(tmp.path);
+        final store = await Store.open();
+        Get.put(AppController(store));
+      });
+      final eat = builtInWords.firstWhere((w) => w.word == 'eat');
+      await tester.pumpWidget(
+        GetMaterialApp(
+          translations: AppTranslations(),
+          locale: const Locale('bn'),
+          home: StudyScreen(title: 'ক্রিয়া (Verb)', cards: [eat]),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.takeException(), isNull);
+      // Front: base/present form big, speaker button, tap hint only.
+      expect(find.byKey(const ValueKey('verb-card-front')), findsOneWidget);
+      expect(find.text('eat'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('verb-card-front-speaker')),
+        findsOneWidget,
+      );
+      expect(find.text('উল্টাতে কার্ডে চাপ দিন'), findsOneWidget);
+      expect(find.text('খাওয়া'), findsNothing);
+      expect(find.byKey(const ValueKey('verb-forms-panel')), findsNothing);
+      expect(find.text('I eat rice.'), findsNothing);
+      // Tap flips to the back: meaning big, verb pill, forms panel,
+      // then the 5 numbered sentences with Bangla translations.
+      await tester.tap(find.text('eat'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('verb-card-back')), findsOneWidget);
+      expect(find.byKey(const ValueKey('verb-card-meaning')), findsOneWidget);
+      expect(find.text('খাওয়া'), findsOneWidget);
+      expect(find.byKey(const ValueKey('verb-card-pos-pill')), findsOneWidget);
+      expect(find.text('verb'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('verb-card-back-speaker')),
+        findsOneWidget,
+      );
+      for (final text in [
+        'Present',
+        'Past',
+        'Past Participle',
+        'V+ing',
+        'ate',
+        'eaten',
+        'eating',
+        'I eat rice.',
+        'আমি ভাত খাই।',
+        'I ate rice.',
+        'আমি ভাত খেয়েছিলাম।',
+        'I have eaten rice.',
+        'আমি ভাত খেয়েছি।',
+        'I am eating rice.',
+        'আমি ভাত খাচ্ছি।',
+        'I will eat rice.',
+        'আমি ভাত খাব।',
+      ]) {
+        expect(find.text(text), findsWidgets, reason: text);
+      }
+      // No duplicate form text: badge + plain label only, no panel header.
+      expect(find.byKey(const ValueKey('verb-forms-panel')), findsOneWidget);
+      expect(find.text('Verb Forms'), findsNothing);
+      expect(find.text('V1'), findsOneWidget);
+      expect(find.text('Ing Form'), findsOneWidget);
+      for (final dup in [
+        'Verb Forms (V1 V2 V3 V+ing)',
+        'Present (V1)',
+        'Past (V2)',
+        'Past Participle (V3)',
+      ]) {
+        expect(find.text(dup), findsNothing, reason: dup);
+      }
+      expect(find.byKey(const ValueKey('appbar-logo')), findsNothing);
+      final appBarTitle = find.byKey(const ValueKey('appbar-title'));
+      expect(appBarTitle, findsOneWidget);
+      expect(tester.getCenter(appBarTitle).dx, closeTo(160, 1));
+      // Back scrolls: the 5th sentence is reachable on a small screen.
+      await tester.ensureVisible(find.text('I will eat rice.'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.text('আমি ভাত খাব।')).bottom,
+        lessThanOrEqualTo(568),
+      );
+      // Tapping the back flips to the front again.
+      await tester.tap(find.text('I will eat rice.'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('verb-card-front')), findsOneWidget);
+      expect(find.text('eat'), findsOneWidget);
+      expect(find.text('খাওয়া'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.runAsync(() async {
+        await Hive.close();
+        await tmp.delete(recursive: true);
+      });
+      Get.reset();
+    },
+  );
+
+  testWidgets('verb card swipe left next, swipe right previous', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
     late Directory tmp;
     await tester.runAsync(() async {
-      tmp = await Directory.systemTemp.createTemp('flashcards_verb');
+      tmp = await Directory.systemTemp.createTemp('flashcards_verb_swipe');
       Hive.init(tmp.path);
       final store = await Store.open();
       Get.put(AppController(store));
     });
-    final eat = builtInWords.firstWhere((w) => w.word == 'eat');
+    final verbs = [
+      builtInWords.firstWhere((w) => w.word == 'eat'),
+      builtInWords.firstWhere((w) => w.word == 'drink'),
+    ];
     await tester.pumpWidget(
       GetMaterialApp(
         translations: AppTranslations(),
         locale: const Locale('bn'),
-        home: StudyScreen(title: 'ক্রিয়া (Verb)', cards: [eat]),
+        home: StudyScreen(title: 'ক্রিয়া (Verb)', cards: verbs),
       ),
     );
     await tester.pump(const Duration(milliseconds: 500));
-    expect(tester.takeException(), isNull);
-    for (final text in [
-      'eat',
-      'খাওয়া',
-      'Present',
-      'Past',
-      'Past Participle',
-      'V+ing',
-      'ate',
-      'eaten',
-      'eating',
-      'I eat rice.',
-      'আমি ভাত খাই।',
-      'I ate rice.',
-      'আমি ভাত খেয়েছিলাম।',
-      'I have eaten rice.',
-      'আমি ভাত খেয়েছি।',
-      'I am eating rice.',
-      'আমি ভাত খাচ্ছি।',
-      'I will eat rice.',
-      'আমি ভাত খাব।',
-    ]) {
-      expect(find.text(text), findsWidgets, reason: text);
-    }
-    // No duplicate form text: badge + plain label only, no panel header.
-    expect(find.byKey(const ValueKey('verb-forms-panel')), findsOneWidget);
-    expect(find.text('Verb Forms'), findsNothing);
-    expect(find.text('V1'), findsOneWidget);
-    expect(find.text('Ing Form'), findsOneWidget);
-    for (final dup in [
-      'Verb Forms (V1 V2 V3 V+ing)',
-      'Present (V1)',
-      'Past (V2)',
-      'Past Participle (V3)',
-    ]) {
-      expect(find.text(dup), findsNothing, reason: dup);
-    }
-    expect(find.byKey(const ValueKey('appbar-logo')), findsNothing);
-    final appBarTitle = find.byKey(const ValueKey('appbar-title'));
-    expect(appBarTitle, findsOneWidget);
-    expect(tester.getCenter(appBarTitle).dx, closeTo(160, 1));
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -400),
+    expect(find.text('eat'), findsOneWidget);
+    await tester.fling(
+      find.byKey(const ValueKey('study-swipe-area')),
+      const Offset(-400, 0),
+      1200,
     );
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('drink'), findsOneWidget);
+    // Flip to the back, then swipe right: previous card, front side.
+    await tester.tap(find.text('drink'));
     await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('পান করা'), findsOneWidget);
+    await tester.fling(
+      find.byKey(const ValueKey('study-swipe-area')),
+      const Offset(400, 0),
+      1200,
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('eat'), findsOneWidget);
+    expect(find.byKey(const ValueKey('verb-card-front')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.runAsync(() async {
       await Hive.close();

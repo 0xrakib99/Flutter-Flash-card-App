@@ -177,6 +177,77 @@ class _StudyScreenState extends State<StudyScreen> {
     );
   }
 
+  /// Verb card flips like the other parts-of-speech cards: the
+  /// front shows only the base/present form with a speaker button
+  /// and a tap hint; tapping flips to the back (Bangla meaning
+  /// big, "verb" pill, verb forms panel, then the 5 sentences as
+  /// numbered cards), which scrolls so every sentence is
+  /// reachable. Tapping the back flips to the front again, and
+  /// the outer swipe still moves to the next/previous card.
+  Widget _buildVerbCard(BuildContext context, ColorScheme scheme) {
+    return GestureDetector(
+      onTap: () => setState(() => _flipped = !_flipped),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 300),
+        transitionBuilder: (child, anim) {
+          final turn = Tween(begin: 0.5, end: 0.0).animate(anim);
+          return AnimatedBuilder(
+            animation: turn,
+            builder: (context, _) => Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, 0.001)
+                ..rotateY(turn.value * 3.14159),
+              child: child,
+            ),
+          );
+        },
+        child: Card(
+          key: ValueKey('verb-${card.id}-$_flipped'),
+          elevation: 3,
+          color: _flipped
+              ? scheme.primaryContainer
+              : scheme.surfaceContainerHighest,
+          child: SizedBox.expand(
+            child: _flipped
+                ? SingleChildScrollView(
+                    key: const ValueKey('verb-card-back'),
+                    padding: const EdgeInsets.all(20),
+                    child: VerbCardDetails(card: card, onSpeak: c.speak),
+                  )
+                : Padding(
+                    key: const ValueKey('verb-card-front'),
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          card.word,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.displaySmall
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 12),
+                        IconButton.filledTonal(
+                          key: const ValueKey('verb-card-front-speaker'),
+                          icon: const Icon(Icons.volume_up),
+                          tooltip: 'listen'.tr,
+                          onPressed: () => c.speak(card.word),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'tap_to_flip'.tr,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildCard(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
@@ -220,18 +291,7 @@ class _StudyScreenState extends State<StudyScreen> {
                 child: KeyedSubtree(
                   key: ValueKey('study-card-${card.id}'),
                   child: _isVerbCard(card)
-                      ? Card(
-                          key: ValueKey('verb-${card.id}'),
-                          elevation: 3,
-                          color: scheme.surfaceContainerHighest,
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.all(20),
-                            child: VerbCardDetails(
-                              card: card,
-                              onSpeak: c.speak,
-                            ),
-                          ),
-                        )
+                      ? _buildVerbCard(context, scheme)
                       : GestureDetector(
                           onTap: () => setState(() => _flipped = !_flipped),
                           child: AnimatedSwitcher(

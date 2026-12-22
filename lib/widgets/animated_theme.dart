@@ -86,7 +86,7 @@ const animatedThemeNames = <String, (String, String)>{
 /// Accent colour for each theme's picker preview and icon.
 const animatedThemeAccents = <String, Color>{
   'none': Color(0xFF78909C),
-  'letters': Color(0xFF00897B),
+  'letters': Color(0xFF7C3AED),
   'birds': Color(0xFF039BE5),
   'flowers': Color(0xFFEC407A),
   'stars': Color(0xFFFFA000),
@@ -100,7 +100,7 @@ const animatedThemeAccents = <String, Color>{
   'butterflies': Color(0xFF8E24AA),
   'sparkles': Color(0xFFF9A825),
   'geometric': Color(0xFF5E35B1),
-  'aurora': Color(0xFF00897B),
+  'aurora': Color(0xFF0EA5E9),
 };
 
 /// Small live preview of one animated theme for the picker grid.
@@ -122,7 +122,7 @@ class _AnimatedThemePreviewState extends State<AnimatedThemePreview>
     super.initState();
     _anim = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 10),
+      duration: const Duration(seconds: 6),
     )..repeat();
   }
 
@@ -142,8 +142,8 @@ class _AnimatedThemePreviewState extends State<AnimatedThemePreview>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            accent.withValues(alpha: 0.20),
-            scheme.surfaceContainerHighest.withValues(alpha: 0.65),
+            accent.withValues(alpha: 0.38),
+            scheme.surfaceContainerHighest.withValues(alpha: 0.35),
           ],
         ),
       ),
@@ -158,7 +158,12 @@ class _AnimatedThemePreviewState extends State<AnimatedThemePreview>
           : AnimatedBuilder(
               animation: _anim,
               builder: (context, _) => CustomPaint(
-                painter: _ThemePainter(widget.themeId, _anim.value, scheme),
+                painter: _ThemePainter(
+                  widget.themeId,
+                  _anim.value,
+                  scheme,
+                  strength: 1.0,
+                ),
                 size: Size.infinite,
               ),
             ),
@@ -166,8 +171,9 @@ class _AnimatedThemePreviewState extends State<AnimatedThemePreview>
   }
 }
 
-/// Animated background behind the whole app. Low-alpha painter so
-/// text stays readable in light and dark mode.
+/// Animated background behind the whole app. Shapes are large and
+/// clearly recognizable; a light scrim plus solid card surfaces
+/// keep text readable in light and dark mode.
 class AnimatedThemeBackground extends StatefulWidget {
   final String themeId;
   final Widget child;
@@ -191,7 +197,7 @@ class _AnimatedThemeBackgroundState extends State<AnimatedThemeBackground>
     super.initState();
     _anim = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 14),
+      duration: const Duration(seconds: 9),
     )..repeat();
   }
 
@@ -214,10 +220,15 @@ class _AnimatedThemeBackgroundState extends State<AnimatedThemeBackground>
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: dark
-                    ? [scheme.surface, scheme.surfaceContainerLowest]
+                    ? [
+                        const Color(0xFF13263F),
+                        const Color(0xFF0F1B2D),
+                        const Color(0xFF1B2E4A),
+                      ]
                     : [
-                        scheme.surface,
-                        scheme.primaryContainer.withValues(alpha: 0.35),
+                        const Color(0xFFFFFFFF),
+                        const Color(0xFFEFF6FF),
+                        const Color(0xFFFCE7F3),
                       ],
               ),
             ),
@@ -229,7 +240,12 @@ class _AnimatedThemeBackgroundState extends State<AnimatedThemeBackground>
               animation: _anim,
               builder: (context, _) => CustomPaint(
                 key: ValueKey('animated-theme-${widget.themeId}'),
-                painter: _ThemePainter(widget.themeId, _anim.value, scheme),
+                painter: _ThemePainter(
+                  widget.themeId,
+                  _anim.value,
+                  scheme,
+                  strength: 1.0,
+                ),
               ),
             ),
           ),
@@ -240,7 +256,7 @@ class _AnimatedThemeBackgroundState extends State<AnimatedThemeBackground>
           Positioned.fill(
             child: ColoredBox(
               key: const ValueKey('animated-theme-scrim'),
-              color: scheme.surface.withValues(alpha: dark ? 0.42 : 0.50),
+              color: scheme.surface.withValues(alpha: dark ? 0.16 : 0.20),
             ),
           ),
         widget.child,
@@ -253,37 +269,44 @@ class _ThemePainter extends CustomPainter {
   final String id;
   final double t;
   final ColorScheme scheme;
-  _ThemePainter(this.id, this.t, this.scheme);
+
+  /// 1.0 in picker previews (full strength so the theme is obvious),
+  /// lower behind app content so text stays readable.
+  final double strength;
+  _ThemePainter(this.id, this.t, this.scheme, {this.strength = 0.62});
+
+  double _a(double base) => (base * strength).clamp(0.0, 1.0);
 
   @override
   void paint(Canvas canvas, Size size) {
     final rnd = Random(42);
+    final accent = animatedThemeAccents[id] ?? scheme.primary;
     final colors = [
+      accent,
       scheme.primary,
-      scheme.secondary,
-      scheme.tertiary,
-      Colors.pink,
-      Colors.amber,
-      Colors.lightBlue,
+      Colors.pink.shade400,
+      Colors.amber.shade600,
+      Colors.lightBlue.shade600,
+      Colors.deepPurple.shade400,
     ];
     if (id == 'waves' || id == 'aurora') {
       _bands(canvas, size, colors);
       return;
     }
-    for (var i = 0; i < 22; i++) {
+    for (var i = 0; i < 26; i++) {
       final seedX = rnd.nextDouble();
       final seedY = rnd.nextDouble();
       final scale = 0.6 + rnd.nextDouble() * 0.9;
-      final color = colors[i % colors.length].withValues(alpha: 0.16);
+      final color = colors[i % colors.length].withValues(alpha: _a(0.85));
       final paint = Paint()..color = color;
       final falling = id == 'rain' || id == 'snow' || id == 'leaves';
       final rising = id == 'bubbles' || id == 'hearts';
       var y = seedY;
       if (falling) y = (seedY + t * (0.5 + scale * 0.5)) % 1.0;
       if (rising) y = (seedY - t * 0.4) % 1.0;
-      final drift = sin((t * 2 * pi) + i) * 14;
+      final drift = sin((t * 2 * pi) + i) * 26;
       final pos = Offset(seedX * size.width + drift, y * size.height);
-      final r = 9 * scale;
+      final r = 17 * scale;
       switch (id) {
         case 'letters':
           const letters = ['A', 'B', 'অ', 'ক', 'E', 'ম', 'S', 'ই'];
@@ -291,7 +314,7 @@ class _ThemePainter extends CustomPainter {
             text: TextSpan(
               text: letters[i % letters.length],
               style: TextStyle(
-                fontSize: 22 * scale,
+                fontSize: 38 * scale,
                 fontWeight: FontWeight.bold,
                 color: color,
               ),
@@ -304,7 +327,7 @@ class _ThemePainter extends CustomPainter {
           final p = Paint()
             ..color = color
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.4
+            ..strokeWidth = 4
             ..strokeCap = StrokeCap.round;
           canvas.drawArc(
             Rect.fromCenter(
@@ -328,6 +351,21 @@ class _ThemePainter extends CustomPainter {
             false,
             p,
           );
+          // Body, head and beak so it reads clearly as a bird.
+          canvas.drawOval(
+            Rect.fromCenter(center: pos, width: r * 1.5, height: r * 0.85),
+            paint,
+          );
+          canvas.drawCircle(pos + Offset(r * 0.8, -r * 0.35), r * 0.42, paint);
+          final beak = Path()
+            ..moveTo(pos.dx + r * 1.15, pos.dy - r * 0.35)
+            ..lineTo(pos.dx + r * 1.65, pos.dy - r * 0.18)
+            ..lineTo(pos.dx + r * 1.12, pos.dy - r * 0.05)
+            ..close();
+          canvas.drawPath(
+            beak,
+            Paint()..color = Colors.orange.shade700.withValues(alpha: _a(0.95)),
+          );
         case 'flowers':
           for (var k = 0; k < 5; k++) {
             final a = k * 2 * pi / 5 + t * pi;
@@ -339,8 +377,24 @@ class _ThemePainter extends CustomPainter {
           }
           canvas.drawCircle(
             pos,
-            r * 0.4,
-            Paint()..color = Colors.amber.withValues(alpha: 0.35),
+            r * 0.45,
+            Paint()..color = Colors.amber.shade700.withValues(alpha: _a(0.95)),
+          );
+          canvas.drawLine(
+            pos + Offset(0, r * 0.8),
+            pos + Offset(0, r * 2.0),
+            Paint()
+              ..color = Colors.green.shade700.withValues(alpha: _a(0.9))
+              ..strokeWidth = 3.4
+              ..strokeCap = StrokeCap.round,
+          );
+          canvas.drawOval(
+            Rect.fromCenter(
+              center: pos + Offset(r * 0.45, r * 1.55),
+              width: r * 1.1,
+              height: r * 0.5,
+            ),
+            Paint()..color = Colors.green.shade500.withValues(alpha: _a(0.9)),
           );
         case 'stars':
         case 'sparkles':
@@ -349,16 +403,16 @@ class _ThemePainter extends CustomPainter {
         case 'rain':
           canvas.drawLine(
             pos,
-            pos + const Offset(-4, 22),
+            pos + const Offset(-7, 40),
             Paint()
-              ..color = Colors.lightBlue.withValues(alpha: 0.35)
-              ..strokeWidth = 2,
+              ..color = Colors.blue.shade600.withValues(alpha: _a(0.85))
+              ..strokeWidth = 3.4,
           );
         case 'snow':
           canvas.drawCircle(
             pos,
-            r * 0.35,
-            Paint()..color = Colors.white.withValues(alpha: 0.55),
+            r * 0.55,
+            Paint()..color = Colors.white.withValues(alpha: _a(0.95)),
           );
         case 'bubbles':
           canvas.drawCircle(
@@ -367,12 +421,12 @@ class _ThemePainter extends CustomPainter {
             Paint()
               ..color = color
               ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.8,
+              ..strokeWidth = 3,
           );
           canvas.drawCircle(
             pos + Offset(-r * 0.3, -r * 0.3),
             r * 0.22,
-            Paint()..color = Colors.white.withValues(alpha: 0.4),
+            Paint()..color = Colors.white.withValues(alpha: _a(0.85)),
           );
         case 'leaves':
           canvas.save();
@@ -384,7 +438,7 @@ class _ThemePainter extends CustomPainter {
               width: r * 1.6,
               height: r * 0.8,
             ),
-            Paint()..color = Colors.green.withValues(alpha: 0.25),
+            Paint()..color = Colors.green.shade600.withValues(alpha: _a(0.85)),
           );
           canvas.restore();
         case 'hearts':
@@ -392,10 +446,10 @@ class _ThemePainter extends CustomPainter {
             canvas,
             pos,
             r,
-            Paint()..color = Colors.pink.withValues(alpha: 0.28),
+            Paint()..color = Colors.pink.shade400.withValues(alpha: _a(0.85)),
           );
         case 'clouds':
-          final cp = Paint()..color = Colors.white.withValues(alpha: 0.35);
+          final cp = Paint()..color = Colors.white.withValues(alpha: _a(0.9));
           canvas.drawCircle(pos, r, cp);
           canvas.drawCircle(pos + Offset(r, r * 0.2), r * 0.8, cp);
           canvas.drawCircle(pos + Offset(-r, r * 0.25), r * 0.7, cp);
@@ -421,7 +475,7 @@ class _ThemePainter extends CustomPainter {
           canvas.drawCircle(
             pos,
             r * 0.25,
-            Paint()..color = scheme.onSurface.withValues(alpha: 0.3),
+            Paint()..color = scheme.onSurface.withValues(alpha: _a(0.8)),
           );
         case 'geometric':
           canvas.save();
@@ -437,7 +491,7 @@ class _ThemePainter extends CustomPainter {
               Paint()
                 ..color = color
                 ..style = PaintingStyle.stroke
-                ..strokeWidth = 2,
+                ..strokeWidth = 3.4,
             );
           } else {
             final path = Path()
@@ -450,7 +504,7 @@ class _ThemePainter extends CustomPainter {
               Paint()
                 ..color = color
                 ..style = PaintingStyle.stroke
-                ..strokeWidth = 2,
+                ..strokeWidth = 3.4,
             );
           }
           canvas.restore();
@@ -476,7 +530,7 @@ class _ThemePainter extends CustomPainter {
         path,
         Paint()
           ..color = colors[b % colors.length].withValues(
-            alpha: id == 'waves' ? 0.16 : 0.13,
+            alpha: _a(id == 'waves' ? 0.55 : 0.5),
           ),
       );
     }

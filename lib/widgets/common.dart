@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../controllers/app_controller.dart';
 import '../data/verb_examples.dart';
+import '../data/word_examples.dart';
 import '../data/verb_forms.dart';
 import '../models.dart';
 
@@ -64,24 +65,23 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// Back of a verb study card, in the same style as the other
-/// parts-of-speech cards: the Bangla meaning big at the top, a
-/// "verb" pill under it, a polished Present / Past / Past
-/// Participle (V3) / V+ing forms panel, then the 5 example
-/// sentences (present, past, have + past participle, continuous,
-/// future) as numbered cards, each with its Bangla translation.
-/// The parent provides scrolling.
-class VerbCardDetails extends StatelessWidget {
+/// Back of a study card, same style for every part of speech:
+/// the Bangla meaning big at the top, a part-of-speech pill under
+/// it, the Present / Past / Past Participle (V3) / V+ing forms
+/// panel for verbs, then the 5 example sentences as numbered
+/// cards, each with its Bangla translation. The parent provides
+/// scrolling.
+class WordCardDetails extends StatelessWidget {
   final WordCard card;
   final void Function(String text) onSpeak;
-  const VerbCardDetails({super.key, required this.card, required this.onSpeak});
+  const WordCardDetails({super.key, required this.card, required this.onSpeak});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final forms = verbFormsByWord[card.word];
-    final examples = verbExamplesByWord[card.word] ?? const <VerbExample>[];
+    final forms = card.categoryId == 'verb' ? verbFormsByWord[card.word] : null;
+    final examples = examplesForWord(card);
     final formCells = <(String, String, String)>[
       ('V1', 'form_present'.tr, forms?.v1 ?? card.word),
       ('V2', 'form_past'.tr, forms?.v2 ?? ''),
@@ -97,7 +97,7 @@ class VerbCardDetails extends StatelessWidget {
             Expanded(
               child: Text(
                 card.meaning,
-                key: const ValueKey('verb-card-meaning'),
+                key: const ValueKey('word-card-meaning'),
                 textAlign: TextAlign.center,
                 style: textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
@@ -105,7 +105,7 @@ class VerbCardDetails extends StatelessWidget {
               ),
             ),
             IconButton.filledTonal(
-              key: const ValueKey('verb-card-back-speaker'),
+              key: const ValueKey('word-card-back-speaker'),
               icon: const Icon(Icons.volume_up),
               tooltip: 'listen'.tr,
               onPressed: () => onSpeak(
@@ -122,108 +122,110 @@ class VerbCardDetails extends StatelessWidget {
         const SizedBox(height: 8),
         Center(
           child: Chip(
-            key: const ValueKey('verb-card-pos-pill'),
-            label: Text(card.pos.isEmpty ? 'verb' : card.pos),
+            key: const ValueKey('word-card-pos-pill'),
+            label: Text(card.pos.isEmpty ? card.categoryId : card.pos),
           ),
         ),
-        const SizedBox(height: 20),
-        // ---- Verb forms panel ----
-        Container(
-          key: const ValueKey('verb-forms-panel'),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                scheme.primaryContainer.withValues(alpha: 0.55),
-                scheme.surfaceContainerHighest,
+        if (forms != null) ...[
+          const SizedBox(height: 20),
+          // ---- Verb forms panel ----
+          Container(
+            key: const ValueKey('verb-forms-panel'),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  scheme.primaryContainer.withValues(alpha: 0.55),
+                  scheme.surfaceContainerHighest,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: scheme.primary.withValues(alpha: 0.25)),
+              boxShadow: [
+                BoxShadow(
+                  color: scheme.shadow.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
               ],
             ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: scheme.primary.withValues(alpha: 0.25)),
-            boxShadow: [
-              BoxShadow(
-                color: scheme.shadow.withValues(alpha: 0.08),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.fromLTRB(8, 16, 8, 16),
-          child: Column(
-            children: [
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < formCells.length; i++) ...[
-                      if (i > 0)
-                        VerticalDivider(
-                          width: 1,
-                          thickness: 1,
-                          color: scheme.outlineVariant.withValues(alpha: 0.7),
-                        ),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Column(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: scheme.primary,
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Text(
-                                  formCells[i].$1,
-                                  style: textTheme.labelSmall?.copyWith(
-                                    color: scheme.onPrimary,
-                                    fontWeight: FontWeight.w800,
+            padding: const EdgeInsets.fromLTRB(8, 16, 8, 16),
+            child: Column(
+              children: [
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < formCells.length; i++) ...[
+                        if (i > 0)
+                          VerticalDivider(
+                            width: 1,
+                            thickness: 1,
+                            color: scheme.outlineVariant.withValues(alpha: 0.7),
+                          ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Column(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: scheme.primary,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    formCells[i].$1,
+                                    style: textTheme.labelSmall?.copyWith(
+                                      color: scheme.onPrimary,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              // Fixed label height keeps every value on
-                              // one straight baseline, even when
-                              // "Past Participle" wraps to 2 lines.
-                              SizedBox(
-                                height: 30,
-                                child: Text(
-                                  formCells[i].$2,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  style: textTheme.labelSmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.15,
+                                const SizedBox(height: 8),
+                                // Fixed label height keeps every value on
+                                // one straight baseline, even when
+                                // "Past Participle" wraps to 2 lines.
+                                SizedBox(
+                                  height: 30,
+                                  child: Text(
+                                    formCells[i].$2,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    style: textTheme.labelSmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                      fontWeight: FontWeight.w600,
+                                      height: 1.15,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 6),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  formCells[i].$3,
-                                  maxLines: 1,
-                                  style: textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w800,
+                                const SizedBox(height: 6),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    formCells[i].$3,
+                                    maxLines: 1,
+                                    style: textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
         const SizedBox(height: 22),
         Row(
           children: [
@@ -329,6 +331,21 @@ class VerbExamplesList extends StatelessWidget {
     );
   }
 }
+
+/// Bright accent colour per part-of-speech category, used for
+/// colourful gradient category cards and study cards.
+const categoryColors = <String, Color>{
+  'noun': Color(0xFF2563EB),
+  'pronoun': Color(0xFFDB2777),
+  'verb': Color(0xFFEA580C),
+  'adjective': Color(0xFF7C3AED),
+  'adverb': Color(0xFF0891B2),
+  'preposition': Color(0xFF059669),
+  'conjunction': Color(0xFFD97706),
+  'interjection': Color(0xFFE11D48),
+};
+
+Color categoryColor(String id) => categoryColors[id] ?? const Color(0xFF2563EB);
 
 IconData categoryIcon(String key) => switch (key) {
   'noun' => Icons.label_outlined,

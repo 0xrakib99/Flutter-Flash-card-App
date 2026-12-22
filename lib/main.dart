@@ -29,7 +29,7 @@ class FlashCardsApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF00897B);
+    const seed = Color(0xFF2563EB);
     return GetMaterialApp(
       title: 'Flash Cards',
       debugShowCheckedModeBanner: false,
@@ -54,7 +54,45 @@ class FlashCardsApp extends StatelessWidget {
 /// over the animated background, so text contrast never depends on
 /// the animation behind it.
 ThemeData _theme(Color seed, Brightness brightness) {
-  final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
+  final dark = brightness == Brightness.dark;
+  // Bright, pleasant palette: fresh white/blue in light mode,
+  // deep navy/slate with colourful accents in dark mode. No
+  // dark-green/black dominance.
+  final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: brightness)
+      .copyWith(
+        primary: dark ? const Color(0xFF7FB2FF) : const Color(0xFF2563EB),
+        secondary: dark ? const Color(0xFFF9A8D4) : const Color(0xFFDB2777),
+        tertiary: dark ? const Color(0xFFFCD34D) : const Color(0xFFD97706),
+        surface: dark ? const Color(0xFF0F1B2D) : const Color(0xFFF7FAFF),
+        onSurface: dark ? const Color(0xFFE8EEF7) : const Color(0xFF17233B),
+        surfaceContainerLowest: dark
+            ? const Color(0xFF0B1524)
+            : const Color(0xFFFFFFFF),
+        surfaceContainerLow: dark
+            ? const Color(0xFF16263F)
+            : const Color(0xFFFFFFFF),
+        surfaceContainer: dark
+            ? const Color(0xFF1B2E4A)
+            : const Color(0xFFEFF6FF),
+        surfaceContainerHigh: dark
+            ? const Color(0xFF22385A)
+            : const Color(0xFFDBEAFE),
+        surfaceContainerHighest: dark
+            ? const Color(0xFF2A4266)
+            : const Color(0xFFBFDBFE),
+        primaryContainer: dark
+            ? const Color(0xFF1E3A5F)
+            : const Color(0xFFDBEAFE),
+        onPrimaryContainer: dark
+            ? const Color(0xFFDBEAFE)
+            : const Color(0xFF1E3A8A),
+        secondaryContainer: dark
+            ? const Color(0xFF4A2545)
+            : const Color(0xFFFCE7F3),
+        tertiaryContainer: dark
+            ? const Color(0xFF4A3A14)
+            : const Color(0xFFFEF3C7),
+      );
   return ThemeData(
     useMaterial3: true,
     scaffoldBackgroundColor: Colors.transparent,

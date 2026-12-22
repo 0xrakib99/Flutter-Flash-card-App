@@ -133,38 +133,55 @@ class HomeScreen extends StatelessWidget {
               final cat = categories[i];
               final total = c.cardsInCategory(cat.id).length;
               final learned = c.learnedInCategory(cat.id);
+              final accent = categoryColor(cat.id);
+              final dark = Theme.of(context).brightness == Brightness.dark;
               return Card(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => Get.to(
-                    () => StudyScreen(
-                      title: categoryName(cat),
-                      cards: c.cardsInCategory(cat.id),
-                      shuffleOnOpen: cat.id == 'verb',
+                clipBehavior: Clip.antiAlias,
+                child: Ink(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: dark
+                          ? [
+                              accent.withValues(alpha: 0.55),
+                              accent.withValues(alpha: 0.22),
+                            ]
+                          : [
+                              accent.withValues(alpha: 0.22),
+                              accent.withValues(alpha: 0.08),
+                            ],
                     ),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          categoryIcon(cat.icon),
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          categoryName(cat),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        Text(
-                          '$learned / $total ${'words'.tr}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => Get.to(
+                      () => StudyScreen(
+                        title: categoryName(cat),
+                        cards: c.cardsInCategory(cat.id),
+                        shuffleOnOpen: cat.id == 'verb',
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(categoryIcon(cat.icon), color: accent, size: 28),
+                          const SizedBox(height: 6),
+                          Text(
+                            categoryName(cat),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          Text(
+                            '$learned / $total ${'words'.tr}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

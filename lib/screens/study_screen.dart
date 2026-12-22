@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/app_controller.dart';
-import '../data/verb_examples.dart';
 import '../data/verb_forms.dart';
 import '../models.dart';
 import '../widgets/common.dart';
@@ -38,10 +37,6 @@ class _StudyScreenState extends State<StudyScreen> {
   // Cached in initState so dispose never depends on GetX registration.
   late final AppController c;
   WordCard get card => _cards[_index];
-
-  bool _isVerbCard(WordCard w) =>
-      verbFormsByWord.containsKey(w.word) &&
-      (verbExamplesByWord[w.word]?.length ?? 0) == 5;
 
   @override
   void initState() {
@@ -124,7 +119,8 @@ class _StudyScreenState extends State<StudyScreen> {
           // Verb forms icon at the end of the AppBar: tap shows the
           // present / past / past participle / ing forms and the
           // 5 sentences for every verb.
-          if (verbFormsByWord.containsKey(card.word))
+          if (card.categoryId == 'verb' &&
+              verbFormsByWord.containsKey(card.word))
             IconButton(
               key: const ValueKey('verb-forms-appbar-icon'),
               icon: const Icon(Icons.table_chart_outlined),
@@ -177,14 +173,14 @@ class _StudyScreenState extends State<StudyScreen> {
     );
   }
 
-  /// Verb card flips like the other parts-of-speech cards: the
-  /// front shows only the base/present form with a speaker button
-  /// and a tap hint; tapping flips to the back (Bangla meaning
-  /// big, "verb" pill, verb forms panel, then the 5 sentences as
-  /// numbered cards), which scrolls so every sentence is
-  /// reachable. Tapping the back flips to the front again, and
-  /// the outer swipe still moves to the next/previous card.
-  Widget _buildVerbCard(BuildContext context, ColorScheme scheme) {
+  /// Every part-of-speech card flips the same way: the front
+  /// shows only the word with a speaker button and a tap hint;
+  /// tapping flips to the back (Bangla meaning big, POS pill,
+  /// verb forms panel for verbs, then the 5 sentences as numbered
+  /// cards), which scrolls so every sentence is reachable.
+  /// Tapping the back flips to the front again, and the outer
+  /// swipe still moves to the next/previous card.
+  Widget _buildFlipCard(BuildContext context, ColorScheme scheme) {
     return GestureDetector(
       onTap: () => setState(() => _flipped = !_flipped),
       child: AnimatedSwitcher(
@@ -203,45 +199,69 @@ class _StudyScreenState extends State<StudyScreen> {
           );
         },
         child: Card(
-          key: ValueKey('verb-${card.id}-$_flipped'),
+          key: ValueKey('word-${card.id}-$_flipped'),
           elevation: 3,
-          color: _flipped
-              ? scheme.primaryContainer
-              : scheme.surfaceContainerHighest,
-          child: SizedBox.expand(
-            child: _flipped
-                ? SingleChildScrollView(
-                    key: const ValueKey('verb-card-back'),
-                    padding: const EdgeInsets.all(20),
-                    child: VerbCardDetails(card: card, onSpeak: c.speak),
-                  )
-                : Padding(
-                    key: const ValueKey('verb-card-front'),
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          card.word,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.displaySmall
-                              ?.copyWith(fontWeight: FontWeight.bold),
+          color: Colors.transparent,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: _flipped
+                    ? [
+                        scheme.primaryContainer,
+                        categoryColor(card.categoryId).withValues(
+                          alpha: Theme.of(context).brightness == Brightness.dark
+                              ? 0.35
+                              : 0.18,
                         ),
-                        const SizedBox(height: 12),
-                        IconButton.filledTonal(
-                          key: const ValueKey('verb-card-front-speaker'),
-                          icon: const Icon(Icons.volume_up),
-                          tooltip: 'listen'.tr,
-                          onPressed: () => c.speak(card.word),
+                      ]
+                    : [
+                        categoryColor(card.categoryId).withValues(
+                          alpha: Theme.of(context).brightness == Brightness.dark
+                              ? 0.45
+                              : 0.28,
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'tap_to_flip'.tr,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
+                        scheme.surfaceContainerLow,
                       ],
+              ),
+            ),
+            child: SizedBox.expand(
+              child: _flipped
+                  ? SingleChildScrollView(
+                      key: const ValueKey('word-card-back'),
+                      padding: const EdgeInsets.all(20),
+                      child: WordCardDetails(card: card, onSpeak: c.speak),
+                    )
+                  : Padding(
+                      key: const ValueKey('word-card-front'),
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            card.word,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.displaySmall
+                                ?.copyWith(fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 12),
+                          IconButton.filledTonal(
+                            key: const ValueKey('word-card-front-speaker'),
+                            icon: const Icon(Icons.volume_up),
+                            tooltip: 'listen'.tr,
+                            onPressed: () => c.speak(card.word),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'tap_to_flip'.tr,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+            ),
           ),
         ),
       ),
@@ -290,117 +310,7 @@ class _StudyScreenState extends State<StudyScreen> {
                 },
                 child: KeyedSubtree(
                   key: ValueKey('study-card-${card.id}'),
-                  child: _isVerbCard(card)
-                      ? _buildVerbCard(context, scheme)
-                      : GestureDetector(
-                          onTap: () => setState(() => _flipped = !_flipped),
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 300),
-                            transitionBuilder: (child, anim) {
-                              final turn = Tween(
-                                begin: 0.5,
-                                end: 0.0,
-                              ).animate(anim);
-                              return AnimatedBuilder(
-                                animation: turn,
-                                builder: (context, _) => Transform(
-                                  alignment: Alignment.center,
-                                  transform: Matrix4.identity()
-                                    ..setEntry(3, 2, 0.001)
-                                    ..rotateY(turn.value * 3.14159),
-                                  child: child,
-                                ),
-                              );
-                            },
-                            child: Card(
-                              key: ValueKey('${card.id}-$_flipped'),
-                              elevation: 3,
-                              color: _flipped
-                                  ? scheme.primaryContainer
-                                  : scheme.surfaceContainerHighest,
-                              child: SizedBox.expand(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(24),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: _flipped
-                                        ? [
-                                            Text(
-                                              card.meaning,
-                                              textAlign: TextAlign.center,
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.headlineMedium,
-                                            ),
-                                            if (card.pos.isNotEmpty) ...[
-                                              const SizedBox(height: 8),
-                                              Chip(label: Text(card.pos)),
-                                            ],
-                                            if (card.example.isNotEmpty) ...[
-                                              const SizedBox(height: 16),
-                                              Text(
-                                                card.example,
-                                                textAlign: TextAlign.center,
-                                                style: Theme.of(
-                                                  context,
-                                                ).textTheme.bodyLarge,
-                                              ),
-                                              if (card
-                                                  .exampleBn
-                                                  .isNotEmpty) ...[
-                                                const SizedBox(height: 6),
-                                                Text(
-                                                  card.exampleBn,
-                                                  textAlign: TextAlign.center,
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .bodyLarge
-                                                      ?.copyWith(
-                                                        color: Theme.of(
-                                                          context,
-                                                        ).colorScheme.primary,
-                                                      ),
-                                                ),
-                                              ],
-                                              IconButton(
-                                                icon: const Icon(
-                                                  Icons.volume_up_outlined,
-                                                ),
-                                                tooltip: 'listen'.tr,
-                                                onPressed: () =>
-                                                    c.speak(card.example),
-                                              ),
-                                            ],
-                                          ]
-                                        : [
-                                            Text(
-                                              card.word,
-                                              textAlign: TextAlign.center,
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.displaySmall,
-                                            ),
-                                            const SizedBox(height: 12),
-                                            IconButton.filledTonal(
-                                              icon: const Icon(Icons.volume_up),
-                                              tooltip: 'listen'.tr,
-                                              onPressed: () =>
-                                                  c.speak(card.word),
-                                            ),
-                                            const SizedBox(height: 16),
-                                            Text(
-                                              'tap_to_flip'.tr,
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.bodySmall,
-                                            ),
-                                          ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+                  child: _buildFlipCard(context, scheme),
                 ),
               ),
             ),

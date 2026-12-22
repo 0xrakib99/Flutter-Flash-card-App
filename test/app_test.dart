@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flash_cards/controllers/app_controller.dart';
 import 'package:flash_cards/data/verb_examples.dart';
 import 'package:flash_cards/data/verb_forms.dart';
+import 'package:flash_cards/data/word_examples.dart';
 import 'package:flash_cards/data/words.dart';
 import 'package:flash_cards/main.dart';
 import 'package:flash_cards/widgets/animated_theme.dart';
@@ -441,6 +442,105 @@ void main() {
     });
   });
 
+  group('5 sentences every part of speech', () {
+    test('every built-in word has exactly 5 sentences with Bangla', () {
+      expect(builtInWords.length, 837);
+      final counts = <String, int>{};
+      for (final w in builtInWords) {
+        counts[w.categoryId] = (counts[w.categoryId] ?? 0) + 1;
+        final examples = examplesForWord(w);
+        expect(examples.length, 5, reason: '${w.categoryId} ${w.word}');
+        // Verbs like read (V1 == V2) repeat the present sentence
+        // in the past slot by design; everything else is unique.
+        final verbForms = verbFormsByWord[w.word];
+        final expectedUnique =
+            w.categoryId == 'verb' &&
+                verbForms != null &&
+                verbForms.v1 == verbForms.v2
+            ? 4
+            : 5;
+        expect(
+          examples.map((e) => e.english).toSet().length,
+          expectedUnique,
+          reason: '${w.categoryId} ${w.word} duplicate sentence',
+        );
+        for (final e in examples) {
+          expect(e.english.trim().length, greaterThan(3), reason: w.word);
+          expect(e.bangla.trim().length, greaterThan(3), reason: w.word);
+          expect(
+            RegExp(r'[\u0980-\u09FF]').hasMatch(e.bangla),
+            isTrue,
+            reason: '${w.word}: ${e.bangla}',
+          );
+        }
+        if (w.categoryId != 'verb') {
+          expect(examples.first.english, w.example, reason: w.word);
+          expect(extraExamplesById[w.id]?.length, 4, reason: w.word);
+        }
+      }
+      expect(counts, {
+        'noun': 318,
+        'pronoun': 59,
+        'verb': 150,
+        'adjective': 84,
+        'adverb': 60,
+        'preposition': 56,
+        'conjunction': 55,
+        'interjection': 55,
+      });
+      expect(extraExamplesById.length, 687);
+    });
+  });
+
+  testWidgets(
+    'noun card flips like verb: word front, meaning + pill + 5 sentences',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      late Directory tmp;
+      await tester.runAsync(() async {
+        tmp = await Directory.systemTemp.createTemp('flashcards_noun');
+        Hive.init(tmp.path);
+        final store = await Store.open();
+        Get.put(AppController(store));
+      });
+      final morning = builtInWords.firstWhere((w) => w.word == 'morning');
+      await tester.pumpWidget(
+        GetMaterialApp(
+          translations: AppTranslations(),
+          locale: const Locale('bn'),
+          home: StudyScreen(title: 'বিশেষ্য (Noun)', cards: [morning]),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('word-card-front')), findsOneWidget);
+      expect(find.text('morning'), findsOneWidget);
+      expect(find.text('সকাল'), findsNothing);
+      await tester.tap(find.text('morning'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('word-card-back')), findsOneWidget);
+      expect(find.text('সকাল'), findsOneWidget);
+      expect(find.byKey(const ValueKey('word-card-pos-pill')), findsOneWidget);
+      expect(find.text('noun'), findsOneWidget);
+      expect(find.byKey(const ValueKey('verb-forms-panel')), findsNothing);
+      for (final e in examplesForWord(morning)) {
+        await tester.ensureVisible(find.text(e.english));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text(e.english), findsWidgets, reason: e.english);
+        expect(find.text(e.bangla), findsWidgets, reason: e.bangla);
+      }
+      expect(tester.takeException(), isNull);
+      await tester.runAsync(() async {
+        await Hive.close();
+        await tmp.delete(recursive: true);
+      });
+      Get.reset();
+    },
+  );
+
   testWidgets(
     'verb card front is base form, tap flips to meaning + 5 sentences',
     (tester) async {
@@ -465,10 +565,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(tester.takeException(), isNull);
       // Front: base/present form big, speaker button, tap hint only.
-      expect(find.byKey(const ValueKey('verb-card-front')), findsOneWidget);
+      expect(find.byKey(const ValueKey('word-card-front')), findsOneWidget);
       expect(find.text('eat'), findsOneWidget);
       expect(
-        find.byKey(const ValueKey('verb-card-front-speaker')),
+        find.byKey(const ValueKey('word-card-front-speaker')),
         findsOneWidget,
       );
       expect(find.text('উল্টাতে কার্ডে চাপ দিন'), findsOneWidget);
@@ -480,13 +580,13 @@ void main() {
       await tester.tap(find.text('eat'));
       await tester.pump(const Duration(milliseconds: 500));
       expect(tester.takeException(), isNull);
-      expect(find.byKey(const ValueKey('verb-card-back')), findsOneWidget);
-      expect(find.byKey(const ValueKey('verb-card-meaning')), findsOneWidget);
+      expect(find.byKey(const ValueKey('word-card-back')), findsOneWidget);
+      expect(find.byKey(const ValueKey('word-card-meaning')), findsOneWidget);
       expect(find.text('খাওয়া'), findsOneWidget);
-      expect(find.byKey(const ValueKey('verb-card-pos-pill')), findsOneWidget);
+      expect(find.byKey(const ValueKey('word-card-pos-pill')), findsOneWidget);
       expect(find.text('verb'), findsOneWidget);
       expect(
-        find.byKey(const ValueKey('verb-card-back-speaker')),
+        find.byKey(const ValueKey('word-card-back-speaker')),
         findsOneWidget,
       );
       for (final text in [
@@ -538,7 +638,7 @@ void main() {
       // Tapping the back flips to the front again.
       await tester.tap(find.text('I will eat rice.'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('verb-card-front')), findsOneWidget);
+      expect(find.byKey(const ValueKey('word-card-front')), findsOneWidget);
       expect(find.text('eat'), findsOneWidget);
       expect(find.text('খাওয়া'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -591,7 +691,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('eat'), findsOneWidget);
-    expect(find.byKey(const ValueKey('verb-card-front')), findsOneWidget);
+    expect(find.byKey(const ValueKey('word-card-front')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.runAsync(() async {
       await Hive.close();

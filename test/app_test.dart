@@ -456,8 +456,9 @@ void main() {
     ]) {
       expect(find.text(text), findsWidgets, reason: text);
     }
-    // No duplicate form text: badge + plain label only, plain header.
-    expect(find.text('Verb Forms'), findsOneWidget);
+    // No duplicate form text: badge + plain label only, no panel header.
+    expect(find.byKey(const ValueKey('verb-forms-panel')), findsOneWidget);
+    expect(find.text('Verb Forms'), findsNothing);
     expect(find.text('V1'), findsOneWidget);
     expect(find.text('Ing Form'), findsOneWidget);
     for (final dup in [

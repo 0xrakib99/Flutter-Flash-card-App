@@ -13,11 +13,13 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget> actions;
   final VoidCallback? onSettings;
+  final bool titleLeft;
   const AppAppBar({
     super.key,
     required this.title,
     this.actions = const [],
     this.onSettings,
+    this.titleLeft = false,
   });
 
   @override
@@ -26,20 +28,21 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      centerTitle: true,
+      centerTitle: !titleLeft,
       // flexibleSpace keeps the title text at the exact horizontal
       // center, independent of back button / action widths.
       flexibleSpace: SafeArea(
         child: IgnorePointer(
-          child: Center(
+          child: Align(
+            alignment: titleLeft ? Alignment.centerLeft : Alignment.center,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 96),
+              padding: EdgeInsets.only(left: titleLeft ? 16 : 96, right: 96),
               child: Text(
                 title,
                 key: const ValueKey('appbar-title'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
+                textAlign: titleLeft ? TextAlign.left : TextAlign.center,
                 style: Theme.of(
                   context,
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),

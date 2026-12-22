@@ -11,6 +11,7 @@ import 'screens/progress_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/verb_forms_screen.dart';
 import 'services/store.dart';
+import 'widgets/animated_theme.dart';
 import 'widgets/common.dart';
 import 'translations.dart';
 
@@ -37,16 +38,24 @@ class FlashCardsApp extends StatelessWidget {
       fallbackLocale: const Locale('bn'),
       theme: ThemeData(
         useMaterial3: true,
+        scaffoldBackgroundColor: Colors.transparent,
         colorScheme: ColorScheme.fromSeed(seedColor: seed),
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
+        scaffoldBackgroundColor: Colors.transparent,
         colorScheme: ColorScheme.fromSeed(
           seedColor: seed,
           brightness: Brightness.dark,
         ),
       ),
       themeMode: controller.themeMode,
+      builder: (context, child) => Obx(
+        () => AnimatedThemeBackground(
+          themeId: controller.animatedTheme.value,
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
       home: const ShellScreen(),
     );
   }
@@ -69,7 +78,10 @@ class ShellScreen extends StatelessWidget {
     return Obx(
       () => Scaffold(
         appBar: AppAppBar(
-          title: titles[c.tabIndex.value].tr,
+          title: c.tabIndex.value == 0
+              ? 'Flashcard'
+              : titles[c.tabIndex.value].tr,
+          titleLeft: c.tabIndex.value == 0,
           onSettings: () => Get.to(() => const SettingsScreen()),
           actions: [
             // Verb icon at the end of the AppBar on the Cards tab:

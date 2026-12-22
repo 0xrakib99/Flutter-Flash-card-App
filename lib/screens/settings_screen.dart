@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../controllers/app_controller.dart';
 import '../services/store.dart';
+import '../widgets/animated_theme.dart';
 import '../widgets/common.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -70,6 +71,28 @@ class SettingsScreen extends StatelessWidget {
                 },
               ),
             ),
+            ListTile(
+              leading: const Icon(Icons.animation_outlined),
+              title: Text('animated_theme'.tr),
+              subtitle: Text(animatedThemeLabels[c.animatedTheme.value] ?? ''),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final id in animatedThemeIds)
+                    ChoiceChip(
+                      key: ValueKey('animated-theme-$id'),
+                      label: Text(animatedThemeLabels[id] ?? id),
+                      selected: c.animatedTheme.value == id,
+                      onSelected: (_) => c.setAnimatedTheme(id),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
             ListTile(
               leading: const Icon(Icons.flag_outlined),
               title: Text('daily_goal'.tr),

@@ -6,6 +6,7 @@ import 'package:flash_cards/data/verb_examples.dart';
 import 'package:flash_cards/data/verb_forms.dart';
 import 'package:flash_cards/data/words.dart';
 import 'package:flash_cards/main.dart';
+import 'package:flash_cards/widgets/animated_theme.dart';
 import 'package:flash_cards/models.dart';
 import 'package:flash_cards/screens/study_screen.dart';
 import 'package:flash_cards/screens/verb_forms_screen.dart';
@@ -238,9 +239,14 @@ void main() {
     expect(find.byKey(const ValueKey('appbar-logo')), findsNothing);
     final appBarTitle = find.byKey(const ValueKey('appbar-title'));
     expect(appBarTitle, findsOneWidget);
-    final screenWidth =
-        tester.view.physicalSize.width / tester.view.devicePixelRatio;
-    expect(tester.getCenter(appBarTitle).dx, closeTo(screenWidth / 2, 1));
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Flashcard'),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.getTopLeft(appBarTitle).dx, lessThan(40));
     expect(find.text('হোম'), findsWidgets);
     // Home shows real total word count.
     expect(find.text('${builtInWords.length}'), findsWidgets);
@@ -265,10 +271,35 @@ void main() {
     Get.reset();
   });
 
+  test('15 animated themes plus none', () {
+    expect(animatedThemeIds.length, 16);
+    expect(animatedThemeIds.toSet().length, 16);
+    expect(
+      animatedThemeIds,
+      containsAll([
+        'letters',
+        'birds',
+        'flowers',
+        'stars',
+        'rain',
+        'snow',
+        'bubbles',
+        'leaves',
+        'hearts',
+        'waves',
+        'clouds',
+        'butterflies',
+        'sparkles',
+        'geometric',
+        'aurora',
+      ]),
+    );
+  });
+
   group('verb forms', () {
     test('every built-in verb has complete V1 V2 V3 V+ing forms', () {
       final verbs = builtInWords.where((w) => w.categoryId == 'verb').toList();
-      expect(verbs.length, 106);
+      expect(verbs.length, 150);
       expect(verbFormsList.length, verbs.length);
       for (final v in verbs) {
         final f = verbFormsByWord[v.word];
@@ -340,8 +371,8 @@ void main() {
   group('verb card content', () {
     test('every verb has exactly 5 sentences using all forms', () {
       final verbs = builtInWords.where((w) => w.categoryId == 'verb').toList();
-      expect(verbs.length, 106);
-      expect(verbExamplesByWord.length, 106);
+      expect(verbs.length, 150);
+      expect(verbExamplesByWord.length, 150);
       for (final v in verbs) {
         final examples = verbExamplesByWord[v.word];
         expect(examples, isNotNull, reason: v.word);
@@ -564,6 +595,50 @@ void main() {
     expect(find.text(noun.meaning), findsWidgets);
     expect(find.text(noun.example), findsWidgets);
     expect(find.text(noun.exampleBn), findsWidgets);
+    expect(tester.takeException(), isNull);
+    await tester.runAsync(() async {
+      await Hive.close();
+      await tmp.delete(recursive: true);
+    });
+    Get.reset();
+  });
+  testWidgets('swipe left next card, swipe right previous card', (
+    tester,
+  ) async {
+    late Directory tmp;
+    await tester.runAsync(() async {
+      tmp = await Directory.systemTemp.createTemp('flashcards_swipe');
+      Hive.init(tmp.path);
+      final store = await Store.open();
+      Get.put(AppController(store));
+    });
+    final nouns = builtInWords
+        .where((w) => w.categoryId == 'noun')
+        .take(3)
+        .toList();
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: AppTranslations(),
+        locale: const Locale('bn'),
+        home: StudyScreen(title: 'Cards', cards: nouns),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text(nouns[0].word), findsWidgets);
+    await tester.fling(
+      find.byKey(const ValueKey('study-swipe-area')),
+      const Offset(-400, 0),
+      1200,
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text(nouns[1].word), findsWidgets);
+    await tester.fling(
+      find.byKey(const ValueKey('study-swipe-area')),
+      const Offset(400, 0),
+      1200,
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text(nouns[0].word), findsWidgets);
     expect(tester.takeException(), isNull);
     await tester.runAsync(() async {
       await Hive.close();

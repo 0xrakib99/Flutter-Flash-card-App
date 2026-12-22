@@ -23,6 +23,7 @@ class AppController extends GetxController {
   final dailyGoal = 20.obs;
   final language = 'bn'.obs;
   final themeModeName = 'system'.obs;
+  final animatedTheme = 'none'.obs;
   final ttsRate = 0.45.obs;
   final reminderOn = false.obs;
   final reminderHour = 20.obs;
@@ -47,6 +48,7 @@ class AppController extends GetxController {
     dailyGoal.value = store.dailyGoal;
     language.value = store.language;
     themeModeName.value = store.themeMode;
+    animatedTheme.value = store.animatedTheme;
     ttsRate.value = store.ttsRate;
     reminderOn.value = store.reminderOn;
     reminderHour.value = store.reminderHour;
@@ -227,6 +229,11 @@ class AppController extends GetxController {
     themeModeName.value = v;
     await store.setThemeMode(v);
     Get.changeThemeMode(themeMode);
+  }
+
+  Future<void> setAnimatedTheme(String v) async {
+    animatedTheme.value = v;
+    await store.setAnimatedTheme(v);
   }
 
   Future<void> setDailyGoal(int v) async {

@@ -40,6 +40,9 @@ class Store {
   String get themeMode =>
       box.get('themeMode', defaultValue: 'system') as String;
   Future<void> setThemeMode(String v) => box.put('themeMode', v);
+  String get animatedTheme =>
+      box.get('animatedTheme', defaultValue: 'none') as String;
+  Future<void> setAnimatedTheme(String v) => box.put('animatedTheme', v);
 
   int get dailyGoal => (box.get('dailyGoal', defaultValue: 20) as num).toInt();
   Future<void> setDailyGoal(int v) => box.put('dailyGoal', v.clamp(5, 200));
@@ -120,6 +123,7 @@ class Store {
     'profileName': profileName,
     'language': language,
     'themeMode': themeMode,
+    'animatedTheme': animatedTheme,
     'dailyGoal': dailyGoal,
     'ttsRate': ttsRate,
     'reminderOn': reminderOn,
@@ -221,6 +225,9 @@ class Store {
     }
     if (m['themeMode'] is String) {
       await setThemeMode(m['themeMode'] as String);
+    }
+    if (m['animatedTheme'] is String) {
+      await setAnimatedTheme(m['animatedTheme'] as String);
     }
     if (m['ttsRate'] is num) {
       await setTtsRate((m['ttsRate'] as num).toDouble());

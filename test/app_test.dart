@@ -14,10 +14,19 @@ import 'package:hive_ce/hive.dart';
 
 void main() {
   group('built-in vocabulary', () {
-    test('has 500+ unique words with meaning, pos and example', () {
-      expect(builtInWords.length, greaterThanOrEqualTo(500));
-      final words = builtInWords.map((w) => w.word.toLowerCase()).toSet();
-      expect(words.length, builtInWords.length, reason: 'words must be unique');
+    test('8 parts of speech, 50+ words each, meaning + full sentences', () {
+      expect(categories.length, 8);
+      expect(categories.map((c) => c.id).toList(), [
+        'noun',
+        'pronoun',
+        'verb',
+        'adjective',
+        'adverb',
+        'preposition',
+        'conjunction',
+        'interjection',
+      ]);
+      expect(builtInWords.length, greaterThanOrEqualTo(400));
       final ids = builtInWords.map((w) => w.id).toSet();
       expect(ids.length, builtInWords.length);
       for (final w in builtInWords) {
@@ -25,18 +34,32 @@ void main() {
         expect(w.meaning, isNotEmpty, reason: w.word);
         expect(w.pos, isNotEmpty, reason: w.word);
         expect(w.example, isNotEmpty, reason: w.word);
+        // Complete English sentence + complete Bangla translation.
+        expect(
+          RegExp(r'[.!?]$').hasMatch(w.example.trim()),
+          isTrue,
+          reason: w.word,
+        );
+        expect(w.exampleBn, isNotEmpty, reason: w.word);
+        expect(w.categoryId, w.pos, reason: w.word);
         expect(categories.map((c) => c.id), contains(w.categoryId));
       }
     });
 
-    test('every category has words', () {
+    test('every part of speech has 50+ unique words', () {
       for (final cat in categories) {
-        expect(
-          builtInWords.where((w) => w.categoryId == cat.id).length,
-          greaterThan(30),
-          reason: cat.id,
-        );
+        final inCat = builtInWords.where((w) => w.categoryId == cat.id);
+        expect(inCat.length, greaterThanOrEqualTo(50), reason: cat.id);
+        final words = inCat.map((w) => w.word.toLowerCase()).toSet();
+        expect(words.length, inCat.length, reason: '${cat.id} unique');
       }
+    });
+
+    test('pre-existing word ids kept (favorites/progress migration)', () {
+      final ids = builtInWords.map((w) => w.id).toSet();
+      expect(ids, contains('daily-001'));
+      expect(ids, contains('verbs-001'));
+      expect(ids, contains('adjectives-001'));
     });
   });
 

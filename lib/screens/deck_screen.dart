@@ -50,6 +50,7 @@ Future<void> showCardDialog(Deck deck, {WordCard? card}) async {
   final meaning = TextEditingController(text: card?.meaning ?? '');
   final pos = TextEditingController(text: card?.pos ?? '');
   final example = TextEditingController(text: card?.example ?? '');
+  final exampleBn = TextEditingController(text: card?.exampleBn ?? '');
   final formKey = GlobalKey<FormState>();
   String? req(String? v) =>
       (v == null || v.trim().isEmpty) ? 'required'.tr : null;
@@ -82,6 +83,11 @@ Future<void> showCardDialog(Deck deck, {WordCard? card}) async {
                 decoration: InputDecoration(labelText: 'example'.tr),
                 maxLines: 2,
               ),
+              TextFormField(
+                controller: exampleBn,
+                decoration: InputDecoration(labelText: 'example_bn'.tr),
+                maxLines: 2,
+              ),
             ],
           ),
         ),
@@ -98,6 +104,7 @@ Future<void> showCardDialog(Deck deck, {WordCard? card}) async {
                 meaning: meaning.text,
                 pos: pos.text,
                 example: example.text,
+                exampleBn: exampleBn.text,
               );
             } else {
               await c.editCard(
@@ -107,6 +114,7 @@ Future<void> showCardDialog(Deck deck, {WordCard? card}) async {
                 meaning: meaning.text,
                 pos: pos.text,
                 example: example.text,
+                exampleBn: exampleBn.text,
               );
             }
             Get.back();

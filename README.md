@@ -5,10 +5,10 @@ Rakib Al Hasan (Code Craft BD).
 
 ## Features
 
-- **520 built-in words** across 10 categories (Daily Life, Food & Drink,
-  Travel, Education, Technology, Nature, Health, Business & Work, Common
-  Verbs, Adjectives), each with Bangla meaning, part of speech and an
-  example sentence
+- **793 built-in words** across the **8 parts of speech** (Noun 318,
+  Pronoun 59, Verb 106, Adjective 84, Adverb 60, Preposition 56,
+  Conjunction 55, Interjection 55), each with Bangla meaning, a complete
+  English example sentence and its complete Bangla translation
 - Flashcard study with flip animation, "I know / I don't know" marking,
   shuffle and session summary
 - **Quiz**: 10-question multiple choice per category or all words, with
@@ -37,7 +37,7 @@ flutter build apk --release --target-platform android-arm64
 flutter build web --release
 ```
 
-App ID: `com.rakib.flashcards` · Version 1.0.0+1
+App ID: `com.rakib.flashcards` · Version 1.0.0+2
 
 Note: launcher/web icon PNGs are generated artwork; if they are missing
 after a fresh clone, regenerate them from `assets/icon.png` sizes

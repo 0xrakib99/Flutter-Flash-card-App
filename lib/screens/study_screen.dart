@@ -200,6 +200,21 @@ class _StudyScreenState extends State<StudyScreen> {
                                       context,
                                     ).textTheme.bodyLarge,
                                   ),
+                                  if (card.exampleBn.isNotEmpty) ...[
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      card.exampleBn,
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyLarge
+                                          ?.copyWith(
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.primary,
+                                          ),
+                                    ),
+                                  ],
                                   IconButton(
                                     icon: const Icon(Icons.volume_up_outlined),
                                     tooltip: 'listen'.tr,

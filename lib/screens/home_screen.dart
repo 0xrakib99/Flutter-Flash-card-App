@@ -126,7 +126,7 @@ class HomeScreen extends StatelessWidget {
               crossAxisCount: 2,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
-              childAspectRatio: 1.9,
+              childAspectRatio: 1.55,
             ),
             itemCount: categories.length,
             itemBuilder: (_, i) {
@@ -155,7 +155,7 @@ class HomeScreen extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           categoryName(cat),
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleSmall,
                         ),

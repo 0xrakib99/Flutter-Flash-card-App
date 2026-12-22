@@ -5,16 +5,14 @@ import '../controllers/app_controller.dart';
 import '../models.dart';
 
 IconData categoryIcon(String key) => switch (key) {
-  'daily' => Icons.wb_sunny_outlined,
-  'food' => Icons.restaurant_outlined,
-  'travel' => Icons.flight_outlined,
-  'education' => Icons.school_outlined,
-  'technology' => Icons.computer_outlined,
-  'nature' => Icons.park_outlined,
-  'health' => Icons.favorite_border,
-  'business' => Icons.work_outline,
-  'verbs' => Icons.directions_run,
-  'adjectives' => Icons.palette_outlined,
+  'noun' => Icons.label_outlined,
+  'pronoun' => Icons.person_outline,
+  'verb' => Icons.directions_run,
+  'adjective' => Icons.palette_outlined,
+  'adverb' => Icons.speed_outlined,
+  'preposition' => Icons.place_outlined,
+  'conjunction' => Icons.link_outlined,
+  'interjection' => Icons.campaign_outlined,
   _ => Icons.style_outlined,
 };
 

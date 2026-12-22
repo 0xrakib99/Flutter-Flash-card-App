@@ -6,6 +6,7 @@ class WordCard {
   final String meaning;
   final String pos;
   final String example;
+  final String exampleBn;
   final String categoryId;
   final bool isCustom;
   final String? deckId;
@@ -16,6 +17,7 @@ class WordCard {
     required this.meaning,
     required this.pos,
     required this.example,
+    this.exampleBn = '',
     required this.categoryId,
     this.isCustom = false,
     this.deckId,
@@ -27,6 +29,7 @@ class WordCard {
     'meaning': meaning,
     'pos': pos,
     'example': example,
+    'exampleBn': exampleBn,
   };
 
   factory WordCard.fromJson(Map<String, dynamic> j, String deckId) => WordCard(
@@ -35,6 +38,7 @@ class WordCard {
     meaning: j['meaning'] as String? ?? '',
     pos: j['pos'] as String? ?? '',
     example: j['example'] as String? ?? '',
+    exampleBn: j['exampleBn'] as String? ?? '',
     categoryId: 'custom',
     isCustom: true,
     deckId: deckId,

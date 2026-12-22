@@ -150,6 +150,7 @@ class AppController extends GetxController {
     required String meaning,
     String pos = '',
     String example = '',
+    String exampleBn = '',
   }) async {
     deck.cards.add(
       WordCard(
@@ -158,6 +159,7 @@ class AppController extends GetxController {
         meaning: meaning.trim(),
         pos: pos.trim(),
         example: example.trim(),
+        exampleBn: exampleBn.trim(),
         categoryId: 'custom',
         isCustom: true,
         deckId: deck.id,
@@ -175,6 +177,7 @@ class AppController extends GetxController {
     required String meaning,
     String pos = '',
     String example = '',
+    String exampleBn = '',
   }) async {
     final i = deck.cards.indexWhere((c) => c.id == old.id);
     if (i < 0) return;
@@ -184,6 +187,7 @@ class AppController extends GetxController {
       meaning: meaning.trim(),
       pos: pos.trim(),
       example: example.trim(),
+      exampleBn: exampleBn.trim(),
       categoryId: 'custom',
       isCustom: true,
       deckId: deck.id,

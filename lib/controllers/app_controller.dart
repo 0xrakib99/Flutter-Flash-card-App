@@ -14,6 +14,12 @@ class AppController extends GetxController {
   AppController(this.store);
 
   final tabIndex = 0.obs;
+  // Cards-tab context shared with the shell AppBar, so the
+  // adjective shuffle + Degree premium icons appear only while the
+  // adjective category is selected (and not while searching).
+  final cardsCategoryId = RxnString();
+  final cardsSearching = false.obs;
+  final cardsShuffleSeed = DateTime.now().millisecondsSinceEpoch.obs;
   final favorites = <String>{}.obs;
   final known = <String, KnownEntry>{}.obs;
   final decks = <Deck>[].obs;

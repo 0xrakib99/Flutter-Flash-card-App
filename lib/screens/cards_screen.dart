@@ -34,6 +34,11 @@ class _CardsScreenState extends State<CardsScreen> {
       if (!searching && _categoryId == 'verb') {
         results = [...results]..shuffle(Random(_verbShuffleSeed));
       }
+      // Adjective category is shuffled from the AppBar shuffle
+      // icon beside the Degree premium icon (shell AppBar).
+      if (!searching && _categoryId == 'adjective') {
+        results = [...results]..shuffle(Random(c.cardsShuffleSeed.value));
+      }
       return Column(
         children: [
           Padding(
@@ -41,7 +46,10 @@ class _CardsScreenState extends State<CardsScreen> {
             child: SearchBar(
               hintText: 'search_hint'.tr,
               leading: const Icon(Icons.search),
-              onChanged: (v) => setState(() => _query = v),
+              onChanged: (v) => setState(() {
+                _query = v;
+                c.cardsSearching.value = v.trim().isNotEmpty;
+              }),
             ),
           ),
           SizedBox(
@@ -53,7 +61,10 @@ class _CardsScreenState extends State<CardsScreen> {
                 ChoiceChip(
                   label: Text('all_categories'.tr),
                   selected: _categoryId == null && !searching,
-                  onSelected: (_) => setState(() => _categoryId = null),
+                  onSelected: (_) => setState(() {
+                    _categoryId = null;
+                    c.cardsCategoryId.value = null;
+                  }),
                 ),
                 const SizedBox(width: 8),
                 for (final cat in categories) ...[
@@ -63,6 +74,7 @@ class _CardsScreenState extends State<CardsScreen> {
                     selected: _categoryId == cat.id && !searching,
                     onSelected: (_) => setState(() {
                       _categoryId = cat.id;
+                      c.cardsCategoryId.value = cat.id;
                       if (cat.id == 'verb') {
                         _verbShuffleSeed =
                             DateTime.now().millisecondsSinceEpoch;

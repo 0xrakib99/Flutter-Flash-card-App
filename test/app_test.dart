@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flash_cards/controllers/app_controller.dart';
+import 'package:flash_cards/data/degree_forms.dart';
 import 'package:flash_cards/data/verb_examples.dart';
 import 'package:flash_cards/data/verb_forms.dart';
 import 'package:flash_cards/data/word_examples.dart';
@@ -9,6 +10,7 @@ import 'package:flash_cards/data/words.dart';
 import 'package:flash_cards/main.dart';
 import 'package:flash_cards/widgets/animated_theme.dart';
 import 'package:flash_cards/models.dart';
+import 'package:flash_cards/screens/degree_screen.dart';
 import 'package:flash_cards/screens/study_screen.dart';
 import 'package:flash_cards/screens/verb_forms_screen.dart';
 import 'package:flash_cards/translations.dart';
@@ -822,6 +824,245 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text(nouns[0].word), findsWidgets);
+    expect(tester.takeException(), isNull);
+    await tester.runAsync(() async {
+      await Hive.close();
+      await tmp.delete(recursive: true);
+    });
+    Get.reset();
+  });
+
+  group('adjective degree', () {
+    test('degree complete for all 84 adjectives with 5 sentences', () {
+      final adjectives = builtInWords
+          .where((w) => w.categoryId == 'adjective')
+          .toList();
+      expect(adjectives.length, 84);
+      expect(degreeFormsList.length, 84);
+      expect(degreeExamplesByWord.length, 84);
+      for (final w in adjectives) {
+        final f = degreeFormsByWord[w.word];
+        expect(f, isNotNull, reason: w.word);
+        expect(f!.positive, w.word);
+        expect(f.comparative, isNotEmpty, reason: w.word);
+        expect(f.superlative, isNotEmpty, reason: w.word);
+        expect(f.meaning, w.meaning, reason: w.word);
+        final examples = examplesForWord(w);
+        expect(examples.length, 5, reason: w.word);
+        expect(examples, degreeExamplesByWord[w.word], reason: w.word);
+        // Comparative and superlative are used in sentences.
+        expect(
+          examples.any((e) => e.english.contains(f.comparative)),
+          isTrue,
+          reason: '${w.word} comparative sentence',
+        );
+        expect(
+          examples.any((e) => e.english.contains(f.superlative)),
+          isTrue,
+          reason: '${w.word} superlative sentence',
+        );
+        for (final e in examples) {
+          expect(
+            RegExp(r'[\u0980-\u09FF]').hasMatch(e.bangla),
+            isTrue,
+            reason: '${w.word}: ${e.bangla}',
+          );
+        }
+      }
+    });
+
+    test('degree spot checks: doubling, -y, long and irregular-style', () {
+      expect(degreeFormsByWord['big']!.comparative, 'bigger');
+      expect(degreeFormsByWord['big']!.superlative, 'biggest');
+      expect(degreeFormsByWord['hot']!.comparative, 'hotter');
+      expect(degreeFormsByWord['sad']!.superlative, 'saddest');
+      expect(degreeFormsByWord['happy']!.comparative, 'happier');
+      expect(degreeFormsByWord['easy']!.superlative, 'easiest');
+      expect(degreeFormsByWord['beautiful']!.comparative, 'more beautiful');
+      expect(degreeFormsByWord['beautiful']!.superlative, 'most beautiful');
+      expect(degreeFormsByWord['delicious']!.comparative, 'more delicious');
+      expect(degreeFormsByWord['good'], isNull); // not a built-in adjective
+    });
+  });
+
+  testWidgets('adjective card back shows degree panel + degree sentences', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    late Directory tmp;
+    await tester.runAsync(() async {
+      tmp = await Directory.systemTemp.createTemp('flashcards_degree_card');
+      Hive.init(tmp.path);
+      final store = await Store.open();
+      Get.put(AppController(store));
+    });
+    final big = builtInWords.firstWhere((w) => w.word == 'big');
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: AppTranslations(),
+        locale: const Locale('bn'),
+        home: StudyScreen(title: 'বিশেষণ (Adjective)', cards: [big]),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const ValueKey('degree-panel')), findsNothing);
+    await tester.tap(find.text('big'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('degree-panel')), findsOneWidget);
+    expect(find.byKey(const ValueKey('verb-forms-panel')), findsNothing);
+    for (final text in [
+      'Positive',
+      'Comparative',
+      'Superlative',
+      'bigger',
+      'biggest',
+      'This one is bigger than that one.',
+      'এটি ওটির চেয়ে বেশি বড়।',
+      'This one is the biggest of all.',
+      'এটি সবগুলোর মধ্যে সবচেয়ে বড়।',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    await tester.runAsync(() async {
+      await Hive.close();
+      await tmp.delete(recursive: true);
+    });
+    Get.reset();
+  });
+
+  testWidgets(
+    'premium Degree icon beside shuffle only on adjective, tap opens Degree',
+    (tester) async {
+      late Directory tmp;
+      await tester.runAsync(() async {
+        tmp = await Directory.systemTemp.createTemp('flashcards_degree_icon');
+        Hive.init(tmp.path);
+        final store = await Store.open();
+        Get.put(AppController(store));
+      });
+      final big = builtInWords.firstWhere((w) => w.word == 'big');
+      final morning = builtInWords.firstWhere((w) => w.word == 'morning');
+      await tester.pumpWidget(
+        GetMaterialApp(
+          translations: AppTranslations(),
+          locale: const Locale('bn'),
+          home: StudyScreen(title: 'বিশেষণ (Adjective)', cards: [big, morning]),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      final shuffle = find.byKey(const ValueKey('study-shuffle-icon'));
+      final dIcon = find.byKey(const ValueKey('degree-appbar-icon'));
+      expect(shuffle, findsOneWidget);
+      expect(dIcon, findsOneWidget);
+      expect(find.byIcon(Icons.workspace_premium_rounded), findsOneWidget);
+      expect(find.text('D'), findsNothing);
+      // D sits immediately beside (right of) the shuffle icon.
+      expect(
+        tester.getCenter(dIcon).dx - tester.getCenter(shuffle).dx,
+        inInclusiveRange(40, 56),
+      );
+      await tester.tap(dIcon);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.byType(DegreeScreen), findsOneWidget);
+      await tester.enterText(find.byType(SearchBar), 'big');
+      await tester.pump(const Duration(milliseconds: 500));
+      for (final text in [
+        'Positive',
+        'Comparative',
+        'Superlative',
+        'bigger',
+        'biggest',
+        'This one is bigger than that one.',
+        'This one is the biggest of all.',
+      ]) {
+        expect(find.text(text), findsWidgets, reason: text);
+      }
+      expect(tester.takeException(), isNull);
+      await tester.runAsync(() async {
+        await Hive.close();
+        await tmp.delete(recursive: true);
+      });
+      Get.reset();
+    },
+  );
+
+  testWidgets('no Degree icon on non-adjective study cards', (tester) async {
+    late Directory tmp;
+    await tester.runAsync(() async {
+      tmp = await Directory.systemTemp.createTemp('flashcards_no_degree');
+      Hive.init(tmp.path);
+      final store = await Store.open();
+      Get.put(AppController(store));
+    });
+    final morning = builtInWords.firstWhere((w) => w.word == 'morning');
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: AppTranslations(),
+        locale: const Locale('bn'),
+        home: StudyScreen(title: 'বিশেষ্য (Noun)', cards: [morning]),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const ValueKey('study-shuffle-icon')), findsOneWidget);
+    expect(find.byKey(const ValueKey('degree-appbar-icon')), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.runAsync(() async {
+      await Hive.close();
+      await tmp.delete(recursive: true);
+    });
+    Get.reset();
+  });
+
+  testWidgets('cards tab adjective context shows shuffle + Degree in AppBar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    late Directory tmp;
+    await tester.runAsync(() async {
+      tmp = await Directory.systemTemp.createTemp('flashcards_degree_cards');
+      Hive.init(tmp.path);
+      final store = await Store.open();
+      Get.put(AppController(store));
+    });
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: AppTranslations(),
+        locale: const Locale('bn'),
+        home: const ShellScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('কার্ড').last);
+    await tester.pump(const Duration(milliseconds: 500));
+    // No adjective context yet: no shuffle/D pair in the AppBar.
+    expect(find.byKey(const ValueKey('degree-appbar-icon')), findsNothing);
+    final adjChip = find.textContaining('Adjective');
+    for (var i = 0; i < 4 && adjChip.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(ChoiceChip).first, const Offset(-300, 0));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    await tester.ensureVisible(adjChip);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(adjChip);
+    await tester.pump(const Duration(milliseconds: 500));
+    final shuffle = find.byKey(const ValueKey('cards-adjective-shuffle-icon'));
+    final dIcon = find.byKey(const ValueKey('degree-appbar-icon'));
+    expect(shuffle, findsOneWidget);
+    expect(dIcon, findsOneWidget);
+    expect(
+      tester.getCenter(dIcon).dx - tester.getCenter(shuffle).dx,
+      inInclusiveRange(40, 56),
+    );
+    await tester.tap(dIcon);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(DegreeScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.runAsync(() async {
       await Hive.close();

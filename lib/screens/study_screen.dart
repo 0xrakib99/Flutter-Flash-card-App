@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/app_controller.dart';
+import '../data/degree_forms.dart';
 import '../data/verb_forms.dart';
 import '../models.dart';
 import '../widgets/common.dart';
+import 'degree_screen.dart';
 import 'verb_forms_screen.dart';
 
 class StudyScreen extends StatefulWidget {
@@ -112,10 +114,20 @@ class _StudyScreenState extends State<StudyScreen> {
         title: widget.title,
         actions: [
           IconButton(
+            key: const ValueKey('study-shuffle-icon'),
             icon: const Icon(Icons.shuffle),
             tooltip: 'shuffle'.tr,
             onPressed: () => _restart(shuffle: true),
           ),
+          // Degree premium icon beside shuffle, adjective cards only:
+          // tap shows Positive / Comparative / Superlative for
+          // every adjective with 5 sentences.
+          if (card.categoryId == 'adjective' &&
+              degreeFormsByWord.containsKey(card.word))
+            DegreeIconButton(
+              onPressed: () =>
+                  Get.to(() => DegreeScreen(currentWord: card.word)),
+            ),
           // Verb forms icon at the end of the AppBar: tap shows the
           // present / past / past participle / ing forms and the
           // 5 sentences for every verb.

@@ -4,6 +4,7 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import 'controllers/app_controller.dart';
 import 'screens/cards_screen.dart';
+import 'screens/degree_screen.dart';
 import 'screens/favorites_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/profile_screen.dart';
@@ -140,6 +141,24 @@ class ShellScreen extends StatelessWidget {
           titleLeft: c.tabIndex.value == 0,
           onSettings: () => Get.to(() => const SettingsScreen()),
           actions: [
+            // Adjective context on the Cards tab: shuffle icon
+            // with the Degree premium icon beside it. Only while the
+            // adjective category is selected, not other parts of
+            // speech and not while searching.
+            if (c.tabIndex.value == 1 &&
+                c.cardsCategoryId.value == 'adjective' &&
+                !c.cardsSearching.value) ...[
+              IconButton(
+                key: const ValueKey('cards-adjective-shuffle-icon'),
+                icon: const Icon(Icons.shuffle),
+                tooltip: 'shuffle'.tr,
+                onPressed: () => c.cardsShuffleSeed.value =
+                    DateTime.now().millisecondsSinceEpoch + 1,
+              ),
+              DegreeIconButton(
+                onPressed: () => Get.to(() => const DegreeScreen()),
+              ),
+            ],
             // Verb icon at the end of the AppBar on the Cards tab:
             // tap shows every verb's present / past / past
             // participle / ing forms with 5 sentences.

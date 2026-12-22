@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/app_controller.dart';
+import '../data/degree_forms.dart';
 import '../data/verb_examples.dart';
 import '../data/word_examples.dart';
 import '../data/verb_forms.dart';
@@ -65,6 +66,24 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
+/// Degree AppBar button for adjective context: a premium/medal
+/// icon beside the shuffle icon. Tap opens the Degree screen
+/// (Positive / Comparative / Superlative).
+class DegreeIconButton extends StatelessWidget {
+  final VoidCallback onPressed;
+  const DegreeIconButton({super.key, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      key: const ValueKey('degree-appbar-icon'),
+      tooltip: 'degree'.tr,
+      onPressed: onPressed,
+      icon: const Icon(Icons.workspace_premium_rounded),
+    );
+  }
+}
+
 /// Back of a study card, same style for every part of speech:
 /// the Bangla meaning big at the top, a part-of-speech pill under
 /// it, the Present / Past / Past Participle (V3) / V+ing forms
@@ -81,6 +100,9 @@ class WordCardDetails extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final forms = card.categoryId == 'verb' ? verbFormsByWord[card.word] : null;
+    final degree = card.categoryId == 'adjective'
+        ? degreeFormsByWord[card.word]
+        : null;
     final examples = examplesForWord(card);
     final formCells = <(String, String, String)>[
       ('V1', 'form_present'.tr, forms?.v1 ?? card.word),
@@ -113,6 +135,8 @@ class WordCardDetails extends StatelessWidget {
                   card.word,
                   if (forms != null)
                     '${forms.v1}, ${forms.v2}, ${forms.v3}, ${forms.vIng}',
+                  if (degree != null)
+                    '${degree.positive}, ${degree.comparative}, ${degree.superlative}',
                   ...examples.map((e) => e.english),
                 ].join('. '),
               ),
@@ -223,6 +247,98 @@ class WordCardDetails extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+        if (degree != null) ...[
+          const SizedBox(height: 20),
+          // ---- Degree panel: badge + value only, no duplicate
+          // label text; values aligned on one baseline. ----
+          Container(
+            key: const ValueKey('degree-panel'),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  scheme.primaryContainer.withValues(alpha: 0.55),
+                  scheme.surfaceContainerHighest,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: scheme.primary.withValues(alpha: 0.25)),
+              boxShadow: [
+                BoxShadow(
+                  color: scheme.shadow.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.fromLTRB(8, 16, 8, 16),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < 3; i++) ...[
+                    if (i > 0)
+                      VerticalDivider(
+                        width: 1,
+                        thickness: 1,
+                        color: scheme.outlineVariant.withValues(alpha: 0.7),
+                      ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: scheme.primary,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  const [
+                                    'Positive',
+                                    'Comparative',
+                                    'Superlative',
+                                  ][i],
+                                  maxLines: 1,
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: scheme.onPrimary,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                [
+                                  degree.positive,
+                                  degree.comparative,
+                                  degree.superlative,
+                                ][i],
+                                maxLines: 1,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         ],

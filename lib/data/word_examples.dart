@@ -1,4 +1,5 @@
 import '../models.dart';
+import 'degree_forms.dart';
 import 'verb_examples.dart';
 
 /// Four extra example sentences for every non-verb built-in word.
@@ -9685,6 +9686,12 @@ List<VerbExample> examplesForWord(WordCard card) {
   final verbExamples = verbExamplesByWord[card.word];
   if (card.categoryId == 'verb' && verbExamples != null) {
     return verbExamples;
+  }
+  // Adjectives show degree sentences: positive example,
+  // comparative, superlative, then two more examples.
+  final degreeExamples = degreeExamplesByWord[card.word];
+  if (card.categoryId == 'adjective' && degreeExamples != null) {
+    return degreeExamples;
   }
   final extra = extraExamplesById[card.id];
   if (extra == null) {
